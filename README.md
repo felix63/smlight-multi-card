@@ -4,7 +4,7 @@ A configurable Lovelace card for SMLIGHT coordinators in Home Assistant.
 
 **Supported device families:** SLZB-06, SLZB-MR1 and SLZB-Ultima3  
 **Languages:** English and Dutch (automatically selected from Home Assistant)  
-**Status:** early development (0.7.0; local device artwork and editor fix)
+**Status:** early development (0.8.0; grouped editor and configuration reliability)
 
 This is an independent community project and is not affiliated with SMLIGHT or Home Assistant. SMLIGHT and product names are trademarks of their respective owners.
 
@@ -16,9 +16,9 @@ This is an independent community project and is not affiliated with SMLIGHT or H
 - Radio modes: Zigbee Coordinator, Zigbee Router, Zigbee Hub, Thread Only, Thread + OTBR and Z-Wave
 - Update status, installed firmware version, temperature and restart action for non-Z-Wave radios; Z-Wave shows its restart action
 - LED on/off and LED night-mode controls
-- Graphical RAM-usage meter with model-specific internal-memory capacity and percentage
-- Optional Ultima3 Ambilight controls (power and effect selection)
-- Compact visual editor with each radio's settings grouped in a collapsible section
+- Graphical RAM-usage meter with model-specific internal-memory capacity, percentage and used/total display
+- Optional Ultima3 Ambilight controls (power and effect selection), configurable only for the Ultima3 profile
+- Compact visual editor with each radio's settings grouped in a collapsible section; Z-Wave hides non-applicable firmware fields
 - Home Assistant visual editor for model, display options and entity overrides
 - English and Dutch interface
 - Model-specific entity profiles with optional YAML overrides
@@ -113,7 +113,7 @@ The repository bundles original SVG illustrations for the SLZB-06, SLZB-MR1 and 
 The card is a standalone JavaScript module and requires no build step.
 
 - Main file: `smlight-multi-card.js`
-- Version: `0.7.0`
+- Version: `0.8.0`
 - License: GNU Affero General Public License v3.0 only (AGPL-3.0-only); see [LICENSE](LICENSE).
 
 This project was developed with reference to the feature set and configuration approach of [BeGiBue/home-assistant-slzb-card](https://github.com/BeGiBue/home-assistant-slzb-card), which targets the SLZB-MRW10U. This repository is a separate implementation intended to support the SLZB-06, SLZB-MR1 and SLZB-Ultima3. The upstream project is also licensed under AGPL-3.0-only.
