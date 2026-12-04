@@ -4,13 +4,13 @@ A configurable Lovelace card for SMLIGHT coordinators in Home Assistant.
 
 **Supported device families:** SLZB-06, SLZB-MR1 and SLZB-Ultima3  
 **Languages:** English and Dutch (automatically selected from Home Assistant)  
-**Status:** early development (0.5.0; configurable radio firmware sections)
+**Status:** early development (0.6.0; local device artwork and editor fix)
 
 This is an independent community project and is not affiliated with SMLIGHT or Home Assistant. SMLIGHT and product names are trademarks of their respective owners.
 
 ## Features
 
-- Model-specific product image and responsive product header
+- Model-specific bundled SVG device artwork and responsive product header
 - Icon-based connection, mode, firmware channel and radio information
 - **Firmware** section with a Core block and up to three configurable radio blocks
 - Radio modes: Zigbee Coordinator, Zigbee Router, Zigbee Hub, Thread Only, Thread + OTBR and Z-Wave
@@ -90,16 +90,16 @@ The defaults below are based on entities found in one Home Assistant installatio
 
 The integration exposes the LED control as a `disable_leds` switch. The card intentionally inverts its displayed state: **LEDs On** means `disable_leds: off`, and **LEDs Off** means `disable_leds: on`. LED night mode uses the switch state directly. Both controls call Home Assistant's `switch.toggle` service.
 
-### Image
+### Images
 
-Each model profile uses a product photo hosted by an external product-information/shop website. The card loads the image remotely; it does not bundle or redistribute those image files. You can hide the image with `show_image: false` or replace it with `image_url:`.
+The repository bundles original SVG illustrations for the SLZB-06, SLZB-MR1 and SLZB-Ultima3 in `images/`. They are loaded relative to the card JavaScript module, so they work with both HACS and manual installation without an external image host. You can hide the illustration with `show_image: false` or override it with `image_url:`.
 
 ## Development
 
 The card is a standalone JavaScript module and requires no build step.
 
 - Main file: `smlight-multi-card.js`
-- Version: `0.5.0`
+- Version: `0.6.0`
 - License: GNU Affero General Public License v3.0 only (AGPL-3.0-only); see [LICENSE](LICENSE).
 
 This project was developed with reference to the feature set and configuration approach of [BeGiBue/home-assistant-slzb-card](https://github.com/BeGiBue/home-assistant-slzb-card), which targets the SLZB-MRW10U. This repository is a separate implementation intended to support the SLZB-06, SLZB-MR1 and SLZB-Ultima3. The upstream project is also licensed under AGPL-3.0-only.
