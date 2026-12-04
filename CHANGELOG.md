@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0
+
+- Reworked the card layout with a model-specific product image and icon-led information rows.
+- Renamed the firmware section heading to **Radios**.
+- Added LED on/off and LED night-mode switch controls.
+- Added RAM usage when a valid sensor reading is available.
+- Added responsive styling and image-load fallback.
+- Documented entity overrides and the inverted LED-disable switch semantics.
+
 ## 0.2.0
 
 - Added explicit default entity profiles for SLZB-06, SLZB-MR1 and SLZB-Ultima3.
