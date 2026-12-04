@@ -50,7 +50,7 @@ const PROFILES = {
   "SLZB-Ultima3": {
     image:"slzb-ultima3.png",
     ram:"sensor.slzb_ultima3_ram_gebruik", ram_capacity_kb:320, ambilight:"light.slzb_ultima3_ambilight", ir_receiver:"infrared.living_room_slzb_ultima3_infrared_receiver", ir_emitter:"infrared.slzb_ultima3_ir_emitter", leds:"switch.slzb_ultima3_disable_leds", night:"switch.slzb_ultima3_led_night_mode",
-    connection:"binary_sensor.slzb_ultima3_ethernet", mode:"sensor.slzb_ultima3_connection_mode",
+    connection:"binary_sensor.slzb_ultima3_ethernet", connection_wifi:"binary_sensor.slzb_ultima3_internet", mode:"sensor.slzb_ultima3_connection_mode",
     channel:"sensor.slzb_ultima3_firmware_channel",
     core_update:"update.slzb_ultima3_core_firmware", core_restart:"button.slzb_ultima3_core_restart", core_temperature:"sensor.slzb_ultima3_core_chip_temp",
     radios:[
@@ -240,7 +240,7 @@ class SmlightMultiCard extends HTMLElement {
     }).filter(radio => radio.mode && RADIO_MODES.includes(radio.mode));
     const model = MODELS.includes(this._config.model) ? this._config.model : (this._config.model === "auto" ? "SMLIGHT coordinator" : this._config.model);
     const rows = [this._entityRow(t.channel, channel)].join("");
-    const connectionIndicators = this._config.show_radio ? this._connectionIndicators(mode, "binary_sensor.slzb_ultima3_ethernet", "binary_sensor.slzb_ultima3_internet") : "";
+    const connectionIndicators = this._config.show_radio && this._config.model === "SLZB-Ultima3" ? this._connectionIndicators(mode, profile.connection, profile.connection_wifi) : "";
     const infrared = [this._irRow(e.ir_receiver,t.irReceiver,"mdi:remote"),this._irRow(e.ir_emitter,t.irEmitter,"mdi:remote-tv")].join("");
     const firmware = this._config.show_firmware ? [
       this._firmwareRow(t.core,e.core_update,e.core_restart,t,coreTemperature,true),
@@ -414,6 +414,7 @@ class SmlightMultiCardEditor extends HTMLElement {
       base.ram_capacity_kb = value.ram_capacity_kb === "" ? undefined : value.ram_capacity_kb;
       for(let i=1;i<=3;i++) for(const key of ["mode","update","version","restart","temperature"]) delete base[`radio${i}_${key}`];
       const preserved={...this._config};
+      delete preserved.subtitle;
       entityKeys.forEach(key=>delete preserved[key]);
       for(let i=1;i<=3;i++) for(const key of ["mode","update","version","restart","temperature"]) delete preserved[`radio${i}_${key}`];
       const config={...preserved,...base,type:"custom:smlight-multi-card",entities,radios};
