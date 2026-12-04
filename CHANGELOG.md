@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.10.0
+
+- Replaced the three connection indicators with a plain information row showing only the active Ethernet, Wi-Fi or USB connection and its connected/disconnected status.
+- Moved connection status, firmware channel and optional Core uptime onto the first information line.
+- Reordered optional sections as RAM, LED controls, Ambilight and IR activity.
+- Added independent display options for RAM, LED controls, Ambilight and IR activity; clarified that Show firmware controls Core firmware and Show radio controls radio firmware blocks.
+- Improved visual-editor labels and made radio configuration slots model-specific: one for SLZB-06, two for SLZB-MR1 and three for SLZB-Ultima3.
+- Corrected the SLZB-06 and SLZB-MR1 Ethernet, RAM, firmware and radio entity defaults using the supplied entity mappings.
+- Added optional Core uptime entity support.
+
 ## 0.9.0
 
 - Switched model artwork references to the bundled PNG files.
