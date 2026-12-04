@@ -113,7 +113,8 @@ class SmlightMultiCard extends HTMLElement {
       ? (["on","connected","online"].includes(String(st.state).toLowerCase()) ? TEXT[langFor(this._hass)].connected : st.state)
       : st.state;
     const display = st.attributes?.friendly_name || label;
-    return `<div class="row"><span class="label">${esc(label || display)}</span><span class="value">${esc(value)}</span></div>`;
+    const icons = {Connection:"lan-connect",Verbinding:"lan-connect",Mode:"swap-horizontal",Modus:"swap-horizontal","Firmware channel":"update",Firmwarekanaal:"update",Radio:"radio-tower"};
+    return `<div class="row"><ha-icon icon="mdi:${esc(icons[label] || "information-outline")}"></ha-icon><div><span class="label">${esc(label || display)}</span><span class="value">${esc(value)}</span></div></div>`;
   }
 
   _firmwareRow(label, updateId, restartId, t) {
@@ -136,6 +137,14 @@ class SmlightMultiCard extends HTMLElement {
     return `<div class="firmware-row"><div><strong>${esc(label)}</strong><small>${esc(status + version)}</small></div><div class="actions">${updateButton}${restartButton}</div></div>`;
   }
 
+  _toggleControl(entityId,label,icon,invert=false) {
+    const st=this._state(entityId);
+    if(!st || ["unknown","unavailable"].includes(String(st.state).toLowerCase())) return "";
+    const enabled=String(st.state).toLowerCase()==="on";
+    const active=invert?!enabled:enabled;
+    const t=TEXT[langFor(this._hass)];
+    return `<button class="toggle-control ${active?"active":""}" data-action="toggle" data-entity="${esc(entityId)}"><ha-icon icon="mdi:${icon}"></ha-icon><span><strong>${esc(label)}</strong><small>${active?t.on:t.off}</small></span><i class="switch-track"><i></i></i></button>`;
+  }
   _render() {
     if (!this.shadowRoot || !this._hass || !this._config) return;
     const t = TEXT[langFor(this._hass)];
