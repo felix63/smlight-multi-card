@@ -60,11 +60,14 @@ entities:
   channel: sensor.your_slzb_firmware_channel
   temperature: sensor.your_slzb_temperature
   ram: sensor.your_slzb_ram_usage
+  ambilight: light.slzb_ultima3_ambilight # optional, Ultima3 only
   leds: switch.your_slzb_disable_leds
   night: switch.your_slzb_led_night_mode
   core_update: update.your_slzb_core_firmware
   core_restart: button.your_slzb_core_restart
   core_temperature: sensor.your_slzb_core_temperature
+ram_capacity_kb: 520 # optional override; model defaults: 520 / 520 / 320 kB
+show_ambilight: true
 radios:
   - mode: Zigbee Coordinator
     update: update.your_slzb_zigbee_firmware
@@ -87,7 +90,7 @@ The defaults below are based on entities found in one Home Assistant installatio
 
 - **SLZB-06:** core and Zigbee firmware, core/Zigbee chip temperatures, LED controls, RAM and restart actions.
 - **SLZB-MR1:** core and active Zigbee firmware, separate router/coordinator radio-type and chip-temperature sensors, LED controls and RAM.
-- **SLZB-Ultima3:** core, OTBR and Zigbee firmware; core and radio chip temperatures; separate core, OTBR, Zigbee and Z-Wave restart actions; LED controls. The RAM sensor is included but hidden while its state is unknown.
+- **SLZB-Ultima3:** core, OTBR and Zigbee firmware; core and radio chip temperatures; separate core, OTBR, Zigbee and Z-Wave restart actions; LED controls. The RAM sensor is shown as a percentage bar against the model's internal RAM capacity. The Ultima3 Ambilight section is available when its light entity exists.
 
 ### Ambilight (SLZB-Ultima3)\n\nThe Ultima3 profile includes `light.slzb_ultima3_ambilight`. When the entity is available, the optional section provides an on/off control and a selector for the effects exposed by Home Assistant. Set `show_ambilight: false` to hide it.\n\n### RAM meter\n\nThe meter converts the sensor's kB reading into a percentage of the model's nominal internal RAM capacity. The capacity can be overridden with `ram_capacity_kb` in YAML or the visual editor. The percentage excludes external PSRAM.\n\n### LED controls
 
