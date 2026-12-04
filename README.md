@@ -4,7 +4,7 @@ A configurable Lovelace card for SMLIGHT coordinators in Home Assistant.
 
 **Supported device families:** SLZB-06, SLZB-MR1 and SLZB-Ultima3  
 **Languages:** English and Dutch (automatically selected from Home Assistant)  
-**Status:** early development (0.11.1; area, elapsed uptime and editor refinements)
+**Status:** tested release candidate (0.11.1)
 
 This is an independent community project and is not affiliated with SMLIGHT or Home Assistant. SMLIGHT and product names are trademarks of their respective owners.
 
@@ -39,7 +39,7 @@ The card does not communicate with the coordinator directly. It displays and con
 
 ### HACS
 
-This repository includes HACS metadata. Add it to HACS as a custom repository with category **Dashboard**. Once the project is ready for regular use, releases will be published for versioned installation.
+This repository is installable through HACS as a custom repository. In HACS, open the three-dot menu, choose **Custom repositories**, add `felix63/smlight-multi-card`, and select category **Dashboard**. HACS installs the card JavaScript and its bundled local device images from `dist/`.
 
 ## Lovelace configuration
 
@@ -90,7 +90,7 @@ radios:
     restart: button.your_slzb_zwave_restart
 ```
 
-All entity IDs in the example are placeholders. Check the actual IDs under **Settings → Devices & services → Entities**. A row is hidden when its entity is missing, unavailable or unknown. Core temperature is discovered automatically where a matching entity is exposed; set `entities.core_temperature` to override it. Each radio slot can be configured independently under `radios:`. Up to three radio slots are supported. For non-Z-Wave radios, the update entity provides update status and, when available, the installed firmware version through its `installed_version` attribute. A separate `version:` entity can override/supply the version. Temperature and restart entities are configured per radio. Z-Wave intentionally displays only its restart action. RAM usage is displayed as a bar and percentage using the model's nominal internal RAM capacity (SLZB-06: 520 kB; SLZB-MR1: 520 kB; SLZB-Ultima3: 320 kB). Override this with `ram_capacity_kb` if your hardware revision differs. The Ultima3's separate PSRAM is not included in this internal-RAM percentage. Use `show_ram`, `show_leds`, `show_ambilight` and `show_ir` to show or hide these sections. `show_firmware` controls Core firmware details; `show_radio` controls the radio firmware blocks. The optional `core_uptime` entity is shown beside the connection and firmware-channel fields when available. When its device class is `timestamp`, the card calculates and displays the elapsed time since that timestamp.
+All entity IDs in the example are placeholders. Check the actual IDs under **Settings → Devices & services → Entities**. A row is hidden when its entity is missing, unavailable or unknown. Core temperature is discovered automatically where a matching entity is exposed; set `entities.core_temperature` to override it. Each radio slot can be configured independently under `radios:`. Up to three radio slots are supported. For non-Z-Wave radios, the update entity provides update status and, when available, the installed firmware version through its `installed_version` attribute. A separate `version:` entity can override/supply the version. Temperature and restart entities are configured per radio. Z-Wave intentionally displays only its restart action. RAM usage is displayed as a bar and percentage using the model's nominal internal RAM capacity (SLZB-06: 520 kB; SLZB-MR1: 520 kB; SLZB-Ultima3: 520 kB). Override this with `ram_capacity_kb` if your hardware revision differs. The Ultima3's separate PSRAM is not included in this internal-RAM percentage. Use `show_ram`, `show_leds`, `show_ambilight` and `show_ir` to show or hide these sections. `show_firmware` controls Core firmware details; `show_radio` controls the radio firmware blocks. The optional `core_uptime` entity is shown beside the connection and firmware-channel fields when available. When its device class is `timestamp`, the card calculates and displays the elapsed time since that timestamp.
 
 ## Model-specific defaults
 
