@@ -448,9 +448,10 @@ class SmlightMultiCardEditor extends HTMLElement {
       delete preserved.subtitle;
       entityKeys.forEach(key=>delete preserved[key]);
       for(let i=1;i<=3;i++) for(const key of ["mode","update","version","restart","temperature"]) delete preserved[`radio${i}_${key}`];
+      const modelChanged=Boolean(value.model && value.model!==this._config.model);
       const config={...preserved,...base,type:"custom:smlight-multi-card",entities,radios};
       this._config=config;
-      if(value.model && form.schema!==this._schema(value.model)) form.schema=this._schema(value.model);
+      if(modelChanged) form.schema=this._schema(value.model);
       this.dispatchEvent(new CustomEvent("config-changed",{detail:{config},bubbles:true,composed:true}));
     });;
   }
