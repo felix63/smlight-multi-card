@@ -48,12 +48,10 @@ entities:
   connection: binary_sensor.your_slzb_connection
   mode: sensor.your_slzb_connection_mode
   channel: sensor.your_slzb_firmware_channel
-  radio: sensor.your_slzb_radio_protocol
   core_update: update.your_slzb_core_firmware
   core_restart: button.your_slzb_core_restart
   zigbee_update: update.your_slzb_zigbee_firmware
   zigbee_restart: button.your_slzb_zigbee_restart
-  zwave_update: update.your_slzb_zwave_firmware
   zwave_restart: button.your_slzb_zwave_restart
 ```
 
