@@ -8,7 +8,7 @@ const MODELS = ["SLZB-06", "SLZB-MR1", "SLZB-Ultima3"];
 const TEXT = {
   en: {
     connected:"Connected", connection:"Connection", mode:"Mode", channel:"Firmware channel", radio:"Radio",
-    firmware:"Firmware", core:"Core", zigbee:"Zigbee", zwave:"Z-Wave", otbr:"OpenThread Border Router", disconnected:"Niet verbonden", otbr:"OpenThread Border Router", disconnected:"Disconnected",
+    firmware:"Firmware", core:"Core", zigbee:"Zigbee", zwave:"Z-Wave", otbr:"OpenThread Border Router", disconnected:"Disconnected",
     update:"Update available", current:"Up to date", installing:"Installing",
     unavailable:"Unavailable", notConfigured:"Not configured", restart:"Restart",
     confirm:"Tap again to confirm", sent:"Command sent", noEntities:"No matching entities found",
@@ -16,7 +16,7 @@ const TEXT = {
   },
   nl: {
     connected:"Verbonden", connection:"Verbinding", mode:"Modus", channel:"Firmwarekanaal", radio:"Radio",
-    firmware:"Firmware", core:"Core", zigbee:"Zigbee", zwave:"Z-Wave",
+    firmware:"Firmware", core:"Core", zigbee:"Zigbee", zwave:"Z-Wave", otbr:"OpenThread Border Router", disconnected:"Niet verbonden",
     update:"Update beschikbaar", current:"Actueel", installing:"Installeren",
     unavailable:"Niet beschikbaar", notConfigured:"Niet ingesteld", restart:"Herstarten",
     confirm:"Tik nogmaals om te bevestigen", sent:"Opdracht verzonden", noEntities:"Geen passende entiteiten gevonden",
