@@ -32,7 +32,7 @@ const PROFILES = {
     channel:"sensor.slzb_06_firmware_channel",
     core_update:"update.slzb_06_core_firmware", core_restart:"button.slzb_06_core_restart",
     radios:[
-      {mode:"Zigbee Coordinator",update:"update.slzb_06_zigbee_firmware",restart:"button.slzb_06_zigbee_opnieuw_opstarten"}
+      {mode:"Zigbee Coordinator",sensor:"sensor.slzb_06_zigbee_type",update:"update.slzb_06_zigbee_firmware",restart:"button.slzb_06_zigbee_opnieuw_opstarten"}
     ]
   },
   "SLZB-MR1": {
@@ -127,10 +127,10 @@ class SmlightMultiCard extends HTMLElement {
     return `<div class="row"><ha-icon icon="mdi:${esc(icons[label] || "information-outline")}"></ha-icon><div><span class="label">${esc(label || display)}</span><span class="value">${esc(value)}</span></div></div>`;
   }
 
-  _firmwareRow(label, updateId, restartId, t, temperatureId=null, isCore=false) {
+  _firmwareRow(label, updateId, restartId, t, temperatureId=null, isCore=false, versionId=null) {
     const st = this._state(updateId);
     const temp = this._state(temperatureId);
-    if (!st && !restartId && !temp) return "";
+    if (!st && !restartId && !temp && !isCore) return "";
     let status = t.notConfigured;
     let version = "";
     if (st) {
@@ -147,8 +147,10 @@ class SmlightMultiCard extends HTMLElement {
       ? `<button class="secondary" data-action="restart" data-entity="${esc(restartId)}" data-label="${esc(label)}">${esc(t.restart)}</button>` : "";
     const tempHtml = temp && !["unknown","unavailable","none"].includes(String(temp.state).toLowerCase())
       ? `<span class="detail"><ha-icon icon="mdi:thermometer"></ha-icon>${esc(temp.state)} ${esc(temp.attributes?.unit_of_measurement || "°C")}</span>` : "";
-    const versionHtml = version ? `<span class="detail"><ha-icon icon="mdi:tag-outline"></ha-icon>${esc(version)}</span>` : "";
-    const statusHtml = st ? `<span class="detail"><ha-icon icon="mdi:progress-check"></ha-icon>${esc(status)}</span>` : "";
+    const versionEntity = this._state(versionId);
+    const externalVersion = versionEntity && !["unknown","unavailable","none"].includes(String(versionEntity.state).toLowerCase()) ? versionEntity.state : "";
+    const versionHtml = version || externalVersion || !isCore ? `<span class="detail"><ha-icon icon="mdi:tag-outline"></ha-icon>${esc(version || externalVersion || t.unavailable)}</span>` : "";
+    const statusHtml = st || !isCore ? `<span class="detail"><ha-icon icon="mdi:progress-check"></ha-icon>${esc(st ? status : t.unavailable)}</span>` : "";
     const icon = isCore ? "cpu-64-bit" : label.includes("Thread") ? "access-point-network" : label.includes("Z-Wave") ? "waves" : "zigbee";
     return `<section class="firmware-card ${isCore?"core-card":"radio-card"}"><div class="section-title"><ha-icon class="radio-symbol" icon="mdi:${icon}"></ha-icon><strong>${esc(label)}</strong></div><div class="details">${statusHtml}${versionHtml}${tempHtml}</div><div class="actions">${updateButton}${restartButton}</div></section>`;
   }
@@ -160,9 +162,10 @@ class SmlightMultiCard extends HTMLElement {
     const update = radio.update || null;
     const restart = radio.restart || null;
     const temperature = radio.temperature || null;
+    const version = radio.version || null;
     // Z-Wave firmware management is not exposed by the current SMLIGHT integration profile.
     if (isZwave) return this._firmwareRow(label,null,restart,t,null,false);
-    return this._firmwareRow(label,update,restart,t,temperature,false);
+    return this._firmwareRow(label,update,restart,t,temperature,false,version);
   }
 
   _toggleControl(entityId,label,icon,invert=false) {
@@ -181,12 +184,12 @@ class SmlightMultiCard extends HTMLElement {
     const connection = e.connection || this._findEntity(["connection"],["internet","connection","online"]);
     const mode = e.mode || this._findEntity(["mode"],["connection mode","mode"]);
     const channel = e.channel || this._findEntity(["channel"],["firmware channel","channel"]);
-    const coreTemperature = e.core_temperature || this._findEntity(["core_temperature"],["core temperature","temperature core"]);
+    const coreTemperature = e.core_temperature || this._findEntity(["core_temperature"],["core temperature","temperature core","cpu temperature","core temp"]);
     const configuredRadios = Array.isArray(this._config.radios) ? this._config.radios : [];
     const radioConfigs = [0,1,2].map(index => {
       const defaults = profile.radios?.[index] || {};
       const custom = configuredRadios[index] || {};
-      return {...defaults,...custom};
+      return {mode:custom.mode || defaults.mode,update:custom.update || defaults.update,version:custom.version || defaults.version,restart:custom.restart || defaults.restart,temperature:custom.temperature || defaults.temperature,sensor:custom.sensor || defaults.sensor};
     }).filter(radio => radio.mode && RADIO_MODES.includes(radio.mode));
     const model = MODELS.includes(this._config.model) ? this._config.model : (this._config.model === "auto" ? "SMLIGHT coordinator" : this._config.model);
     const rows = [
@@ -281,7 +284,8 @@ class SmlightMultiCardEditor extends HTMLElement {
     if (form) form.hass = hass;
   }
   setConfig(config) {
-    const radios = Array.isArray(config.radios) ? config.radios : [];
+    const modelProfile=PROFILES[config.model] || {};
+    const radios = Array.from({length:3},(_,index)=>({...((modelProfile.radios || [])[index] || {}),...((config.radios || [])[index] || {})}));
     this._config = {...config, ...config.entities};
     radios.forEach((radio,index)=>{
       const n=index+1;
@@ -289,6 +293,7 @@ class SmlightMultiCardEditor extends HTMLElement {
       this._config[`radio${n}_update`]=radio.update || "";
       this._config[`radio${n}_restart`]=radio.restart || "";
       this._config[`radio${n}_temperature`]=radio.temperature || "";
+      this._config[`radio${n}_version`]=radio.version || "";
     });
     this._render();
   }
@@ -310,7 +315,7 @@ class SmlightMultiCardEditor extends HTMLElement {
     ];
     for(let i=1;i<=3;i++){
       fields.push({name:`radio${i}_mode`,label:`Radio ${i} mode`,selector:{select:{mode:"dropdown",options:RADIO_MODES.map(value=>({label:value,value}))}}});
-      for(const field of ["update","restart","temperature"]){
+      for(const field of ["update","version","restart","temperature"]){
         fields.push({name:`radio${i}_${field}`,label:`Radio ${i} ${field}`,selector:{entity:{}}});
       }
     }
@@ -331,7 +336,7 @@ class SmlightMultiCardEditor extends HTMLElement {
       confirm_actions:this._config.confirm_actions !== false,
       ...this._config.entities,
       ...Object.fromEntries(["connection","mode","channel","core_temperature","ram","leds","night","core_update","core_restart"].map(key=>[key,this._config[key] || this._config.entities?.[key] || ""])),
-      ...Object.fromEntries(Array.from({length:3},(_,i)=>{const n=i+1;return [[`radio${n}_mode`,this._config[`radio${n}_mode`] || ""],[`radio${n}_update`,this._config[`radio${n}_update`] || ""],[`radio${n}_restart`,this._config[`radio${n}_restart`] || ""],[`radio${n}_temperature`,this._config[`radio${n}_temperature`] || ""]]}).flat())
+      ...Object.fromEntries(Array.from({length:3},(_,i)=>{const n=i+1;return [[`radio${n}_mode`,this._config[`radio${n}_mode`] || ""],[`radio${n}_update`,this._config[`radio${n}_update`] || ""],[`radio${n}_restart`,this._config[`radio${n}_restart`] || ""],[`radio${n}_temperature`,this._config[`radio${n}_temperature`] || ""],[`radio${n}_version`,this._config[`radio${n}_version`] || ""]]}).flat())
     };
     form.schema=this._schema();
     form.addEventListener("value-changed",ev=>{
@@ -341,11 +346,11 @@ class SmlightMultiCardEditor extends HTMLElement {
       const entities=Object.fromEntries(entityKeys.filter(key=>value[key]).map(key=>[key,value[key]]));
       const radios=Array.from({length:3},(_,i)=>{
         const n=i+1;
-        return {mode:value[`radio${n}_mode`] || "",update:value[`radio${n}_update`] || "",restart:value[`radio${n}_restart`] || "",temperature:value[`radio${n}_temperature`] || ""};
+        return {mode:value[`radio${n}_mode`] || "",update:value[`radio${n}_update`] || "",version:value[`radio${n}_version`] || "",restart:value[`radio${n}_restart`] || "",temperature:value[`radio${n}_temperature`] || ""};
       }).filter(radio=>radio.mode);
       const base={...value};
       entityKeys.forEach(key=>delete base[key]);
-      for(let i=1;i<=3;i++) for(const key of ["mode","update","restart","temperature"]) delete base[`radio${i}_${key}`];
+      for(let i=1;i<=3;i++) for(const key of ["mode","update","version","restart","temperature"]) delete base[`radio${i}_${key}`];
       const config={...base,entities,radios};
       this._config=config;
       this.dispatchEvent(new CustomEvent("config-changed",{detail:{config},bubbles:true,composed:true}));
