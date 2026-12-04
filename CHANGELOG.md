@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0
+
+- Renamed the **Radios** section back to **Firmware**.
+- Added automatic temperature sensor discovery and a temperature information row.
+- Added a Home Assistant visual editor for model selection, display options and entity overrides.
+
+
 ## 0.3.0
 
 - Reworked the card layout with a model-specific product image and icon-led information rows.
