@@ -3,12 +3,12 @@
  * Supports SLZB-06, SLZB-MR1 and SLZB-Ultima3.
  * Independent community project; see README for attribution and license.
  */
-const VERSION = "0.1.0";
+const VERSION = "0.2.0";
 const MODELS = ["SLZB-06", "SLZB-MR1", "SLZB-Ultima3"];
 const TEXT = {
   en: {
     connected:"Connected", connection:"Connection", mode:"Mode", channel:"Firmware channel", radio:"Radio",
-    firmware:"Firmware", core:"Core", zigbee:"Zigbee", zwave:"Z-Wave",
+    firmware:"Firmware", core:"Core", zigbee:"Zigbee", zwave:"Z-Wave", otbr:"OpenThread Border Router", disconnected:"Niet verbonden", otbr:"OpenThread Border Router", disconnected:"Disconnected",
     update:"Update available", current:"Up to date", installing:"Installing",
     unavailable:"Unavailable", notConfigured:"Not configured", restart:"Restart",
     confirm:"Tap again to confirm", sent:"Command sent", noEntities:"No matching entities found",
@@ -21,6 +21,30 @@ const TEXT = {
     unavailable:"Niet beschikbaar", notConfigured:"Niet ingesteld", restart:"Herstarten",
     confirm:"Tik nogmaals om te bevestigen", sent:"Opdracht verzonden", noEntities:"Geen passende entiteiten gevonden",
     settings:"Configureer entiteit-ID's in de YAML van de kaart voor extra informatie."
+  }
+};
+const PROFILES = {
+  "SLZB-06": {
+    connection:"binary_sensor.slzb_06_internet", mode:"sensor.slzb_06_connection_mode",
+    channel:"sensor.slzb_06_firmware_channel", radios:[["Zigbee","sensor.slzb_06_zigbee_type"]],
+    core_update:"update.slzb_06_core_firmware", core_restart:"button.slzb_06_core_restart",
+    zigbee_update:"update.slzb_06_zigbee_firmware", zigbee_restart:"button.slzb_06_zigbee_opnieuw_opstarten"
+  },
+  "SLZB-MR1": {
+    connection:"binary_sensor.slzb_mr1_internet", mode:"sensor.slzb_mr1_connection_mode",
+    channel:"sensor.slzb_mr1_firmware_channel",
+    radios:[["Zigbee router","sensor.slzb_mr1_zigbee_type"],["Zigbee coordinator","sensor.slzb_mr1_zigbee_type_2"]],
+    core_update:"update.slzb_mr1_core_firmware", core_restart:"button.slzb_mr1_core_restart",
+    zigbee_update:"update.slzb_mr1_zigbee_firmware_2", zigbee_restart:"button.slzb_mr1_zigbee_opnieuw_opstarten"
+  },
+  "SLZB-Ultima3": {
+    connection:"binary_sensor.slzb_ultima3_internet", mode:"sensor.slzb_ultima3_connection_mode",
+    channel:"sensor.slzb_ultima3_firmware_channel",
+    radios:[["Zigbee coordinator","sensor.slzb_ultima3_zigbee_type_2"]],
+    core_update:"update.slzb_ultima3_core_firmware", core_restart:"button.slzb_ultima3_core_restart",
+    otbr_update:"update.slzb_ultima3_zigbee_firmware", otbr_restart:"button.slzb_ultima3_zigbee_opnieuw_opstarten",
+    zigbee_update:"update.slzb_ultima3_zigbee_firmware_2", zigbee_restart:"button.slzb_ultima3_zigbee_opnieuw_opstarten_2",
+    zwave_restart:"button.slzb_ultima3_zigbee_opnieuw_opstarten_3"
   }
 };
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -95,7 +119,7 @@ class SmlightMultiCard extends HTMLElement {
       const state = String(st.state).toLowerCase();
       status = state === "on" ? t.update : state === "off" ? t.current : state === "installing" ? t.installing : st.state;
       version = st.attributes?.installed_version ? ` · ${st.attributes.installed_version}` : "";
-      if (st.attributes?.latest_version && st.attributes.latest_version !== st.attributes?.installed_version) {
+      if (state === "on" && st.attributes?.latest_version && st.attributes.latest_version !== st.attributes?.installed_version) {
         version += ` → ${st.attributes.latest_version}`;
       }
     }
@@ -119,7 +143,7 @@ class SmlightMultiCard extends HTMLElement {
       this._entityRow(t.connection, connection, "connection"),
       this._entityRow(t.mode, mode),
       this._entityRow(t.channel, channel),
-      this._config.show_radio ? this._entityRow(t.radio, radio) : ""
+      this._config.show_radio ? radios.map(([label,id]) => this._entityRow(label,id)).join("") : ""
     ].join("");
     const firmware = this._config.show_firmware ? [
       this._firmwareRow(t.core,e.core_update,e.core_restart,t),
