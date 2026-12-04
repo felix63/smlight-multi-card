@@ -3,7 +3,7 @@
  * Supports SLZB-06, SLZB-MR1 and SLZB-Ultima3.
  * Independent community project; see README for attribution and license.
  */
-const VERSION = "0.10.0";
+const VERSION = "0.11.0";
 const MODELS = ["SLZB-06", "SLZB-MR1", "SLZB-Ultima3"];
 const TEXT = {
   en: {
@@ -51,10 +51,11 @@ const PROFILES = {
   },
   "SLZB-Ultima3": {
     image:"slzb-ultima3.png",
-    ram:"sensor.slzb_ultima3_ram_gebruik", ram_capacity_kb:320, ambilight:"light.slzb_ultima3_ambilight", ir_receiver:"infrared.living_room_slzb_ultima3_infrared_receiver", ir_emitter:"infrared.slzb_ultima3_ir_emitter", leds:"switch.slzb_ultima3_disable_leds", night:"switch.slzb_ultima3_led_night_mode",
+    ram:"sensor.slzb_ultima3_ram_gebruik", ram_capacity_kb:520, ambilight:"light.slzb_ultima3_ambilight", ir_receiver:"infrared.living_room_slzb_ultima3_infrared_receiver", ir_emitter:"infrared.slzb_ultima3_ir_emitter", leds:"switch.slzb_ultima3_disable_leds", night:"switch.slzb_ultima3_led_night_mode",
     connection:"binary_sensor.slzb_ultima3_ethernet", connection_wifi:"binary_sensor.slzb_ultima3_internet", mode:"sensor.slzb_ultima3_connection_mode",
-    channel:"sensor.slzb_ultima3_firmware_channel",
+    channel:"sensor.slzb_ultima3_firmware_channel", core_uptime:"sensor.slzb_ultima3_core_bedrijfstijd",
     core_update:"update.slzb_ultima3_core_firmware", core_restart:"button.slzb_ultima3_core_restart", core_temperature:"sensor.slzb_ultima3_core_chip_temp",
+    zigbee_update:"update.slzb_ultima3_zigbee_firmware", zigbee_restart:"button.slzb_ultima3_zigbee_restart",
     radios:[
       {mode:"Zigbee Coordinator",sensor:"sensor.slzb_ultima3_zigbee_type_2",update:"update.slzb_ultima3_zigbee_firmware_2",temperature:"sensor.slzb_ultima3_zigbee_chip_temperatuur",restart:"button.slzb_ultima3_zigbee_opnieuw_opstarten_2"},
       {mode:"Thread + OTBR",update:"update.slzb_ultima3_zigbee_firmware",temperature:"sensor.slzb_ultima3_zigbee_chip_temperatuur_2",restart:"button.slzb_ultima3_zigbee_opnieuw_opstarten"},
@@ -219,17 +220,35 @@ class SmlightMultiCard extends HTMLElement {
     const raw=String(st.state);
     const unit=String(st.attributes?.unit_of_measurement || "").toLowerCase();
     let value=raw;
+    const timestamp=Date.parse(raw);
     const numeric=Number(raw);
-    if(Number.isFinite(numeric) && raw.trim()!=="") {
-      let seconds=numeric;
+    let seconds=null;
+    if(st.attributes?.device_class==="timestamp" && Number.isFinite(timestamp)) seconds=Math.max(0,(Date.now()-timestamp)/1000);
+    else if(Number.isFinite(numeric) && raw.trim()!=="") {
+      seconds=numeric;
       if(["ms","millisecond","milliseconds"].includes(unit)) seconds=numeric/1000;
       else if(["min","minute","minutes"].includes(unit)) seconds=numeric*60;
       else if(["h","hr","hour","hours"].includes(unit)) seconds=numeric*3600;
       else if(["d","day","days"].includes(unit)) seconds=numeric*86400;
+    }
+    if(seconds!==null) {
       const days=Math.floor(seconds/86400), hours=Math.floor((seconds%86400)/3600), minutes=Math.floor((seconds%3600)/60);
       value=[days?days+"d":"",hours?hours+"h":"",minutes?minutes+"m":""].filter(Boolean).join(" ") || "<1m";
     } else if(unit && !/\b(d|h|m|s)\b/i.test(raw)) value += " "+unit;
     return `<div class="row"><ha-icon icon="mdi:clock-outline"></ha-icon><div><span class="label">${esc(t.uptime)}</span><span class="value">${esc(value)}</span></div></div>`;
+  }
+  _deviceAreaName(entityIds=[]) {
+    const entities=this._hass?.entities || {};
+    const devices=this._hass?.devices || {};
+    const areas=this._hass?.areas || {};
+    for(const entityId of entityIds.filter(Boolean)) {
+      const entity=entities[entityId];
+      const device=entity?.device_id ? devices[entity.device_id] : null;
+      const areaId=entity?.area_id || device?.area_id;
+      const area=areaId ? areas[areaId] : null;
+      if(area?.name) return area.name;
+    }
+    return "";
   }
   _irRow(entityId,label,icon) {
     const st=this._state(entityId);
@@ -262,6 +281,7 @@ class SmlightMultiCard extends HTMLElement {
       return {mode:custom.mode || defaults.mode,update:custom.update || defaults.update,version:custom.version || defaults.version,restart:custom.restart || defaults.restart,temperature:custom.temperature || defaults.temperature,sensor:custom.sensor || defaults.sensor};
     }).filter(radio => radio.mode && RADIO_MODES.includes(radio.mode));
     const model = MODELS.includes(this._config.model) ? this._config.model : (this._config.model === "auto" ? "SMLIGHT coordinator" : this._config.model);
+    const areaName=this._deviceAreaName([e.core_update,e.connection,e.mode,e.channel,e.ram,e.leds,e.ambilight,e.ir_receiver,...radioConfigs.map(r=>r.update)]);
     const rows = [this._connectionRow(mode,e.connection,e.connection_wifi,t),this._entityRow(t.channel,channel),this._uptimeRow(coreUptime,t)].filter(Boolean).join("");
     const infrared = this._config.show_ir === false ? "" : [this._irRow(e.ir_receiver,t.irReceiver,"mdi:remote"),this._irRow(e.ir_emitter,t.irEmitter,"mdi:remote-tv")].join("");
     const coreFirmware = this._config.show_firmware ? this._firmwareRow(t.core,e.core_update,e.core_restart,t,coreTemperature,true) : "";
@@ -280,7 +300,7 @@ class SmlightMultiCard extends HTMLElement {
         h2{font-size:18px;font-weight:600;line-height:1.3;margin:0}
         .model{font-size:12px;color:var(--secondary-text-color);margin-top:3px}
         .chip{font-size:11px;padding:4px 8px;border-radius:20px;background:var(--secondary-background-color);white-space:nowrap}
-.rows{display:flex;align-items:center;gap:8px 22px;flex-wrap:wrap;margin:2px 0 10px}.rows>.row{flex:0 1 auto}
+.rows{display:flex;align-items:center;gap:8px 22px;flex-wrap:wrap;margin:2px 0 10px}.rows>.row{flex:0 1 auto}.infrared-row{display:flex;align-items:center;gap:10px 24px;flex-wrap:wrap;padding:5px 0 10px}.infrared-row>.row{flex:1 1 190px;min-width:0}
         .row{display:flex;align-items:center;gap:8px;min-width:0}.row ha-icon{--mdc-icon-size:20px;color:var(--primary-color);flex:0 0 auto}.row>div{display:flex;flex-direction:column;gap:3px;min-width:0}
         .label,small{font-size:12px;color:var(--secondary-text-color)}
         .value{font-size:14px;overflow-wrap:anywhere}
@@ -296,7 +316,7 @@ class SmlightMultiCard extends HTMLElement {
         @media(max-width:420px){.rows{grid-template-columns:1fr 1fr}.firmware-row{align-items:flex-start}.actions{flex-direction:column}}
       </style>
       <ha-card>
-        <div class="hero">${this._config.show_image!==false && (this._config.image_url || profile.image) ? `<img class="product-image" src="${esc(this._config.image_url || new URL(profile.image, IMAGE_BASE).href)}" alt="${esc(model)}">` : ""}<div class="heading"><h2>${esc(this._config.title || this._config.name)}</h2><span class="chip">${esc(model)}</span></div></div>
+        <div class="hero">${this._config.show_image!==false && (this._config.image_url || profile.image) ? `<img class="product-image" src="${esc(this._config.image_url || new URL(profile.image, IMAGE_BASE).href)}" alt="${esc(model)}">` : ""}<div class="heading"><h2>${esc(this._config.title || this._config.name)}</h2><span class="chip">${esc(model)}</span>${areaName ? `<div class="model">${esc(areaName)}</div>` : ""}</div></div>
 ${rows ? `<div class="rows">${rows}</div>` : ""}
         ${memory}
         ${toggles ? `<h3><ha-icon icon="mdi:lightbulb-group-outline"></ha-icon>${esc(t.leds)}</h3><div class="toggle-grid">${toggles}</div>` : ""}
@@ -363,6 +383,9 @@ class SmlightMultiCardEditor extends HTMLElement {
     if (form) form.hass = hass;
   }
   setConfig(config) {
+    const existingForm=this.shadowRoot?.querySelector("ha-form");
+    if(existingForm && JSON.stringify(config)===JSON.stringify(this._config)) return;
+    const sameModel=existingForm && (config.model ?? "auto")===(this._config.model ?? "auto");
     const modelProfile=PROFILES[config.model] || {};
     const radios = Array.from({length:3},(_,index)=>({...((modelProfile.radios || [])[index] || {}),...((config.radios || [])[index] || {})}));
     this._config = {...config, ...config.entities, type: "custom:smlight-multi-card"};
@@ -374,7 +397,7 @@ class SmlightMultiCardEditor extends HTMLElement {
       this._config[`radio${n}_temperature`]=radio.temperature || "";
       this._config[`radio${n}_version`]=radio.version || "";
     });
-    this._render();
+    if(!sameModel) this._render();
   }
   _schema(model=this._config.model) {
     const fields=[
@@ -383,7 +406,7 @@ class SmlightMultiCardEditor extends HTMLElement {
         {label:"Automatic",value:"auto"},{label:"SLZB-06",value:"SLZB-06"},
         {label:"SLZB-MR1",value:"SLZB-MR1"},{label:"SLZB-Ultima3",value:"SLZB-Ultima3"}
       ]}}},
-      {type:"expandable",name:"display_options",title:"Display options",icon:"mdi:eye-settings",flatten:true,schema:[
+      {type:"expandable",name:"display_options",title:"Display options",icon:"mdi:eye-settings",schema:[
         {name:"show_image",label:"Show device image",selector:{boolean:{}}},
         {name:"show_firmware",label:"Show firmware",selector:{boolean:{}}},
         {name:"show_radio",label:"Show radio",selector:{boolean:{}}},
@@ -401,7 +424,7 @@ class SmlightMultiCardEditor extends HTMLElement {
     ];
     const radioCount=model==="SLZB-Ultima3"?3:model==="SLZB-MR1"?2:1;
     for(let i=1;i<=radioCount;i++){
-      fields.push({type:"expandable",name:`radio${i}`,title:`Radio ${i}`,icon:"mdi:radio-tower",flatten:true,schema:[
+      fields.push({type:"expandable",name:`radio${i}`,title:`Radio ${i}`,icon:"mdi:radio-tower",schema:[
         {name:`radio${i}_mode`,label:"Radio mode",selector:{select:{mode:"dropdown",options:RADIO_MODES.map(value=>({label:value,value}))}}},
         ...["update","version","temperature"].map(field=>({name:`radio${i}_${field}`,label:({update:"Firmware update entity",version:"Firmware version entity",temperature:"Temperature sensor"})[field],selector:{entity:{}},visible:{field:`radio${i}_mode`,value:"Z-Wave",operator:"not_eq"}})),
         {name:`radio${i}_restart`,label:"Restart button",selector:{entity:{}}}
