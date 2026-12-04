@@ -92,7 +92,15 @@ The defaults below are based on entities found in one Home Assistant installatio
 - **SLZB-MR1:** core and active Zigbee firmware, separate router/coordinator radio-type and chip-temperature sensors, LED controls and RAM.
 - **SLZB-Ultima3:** core, OTBR and Zigbee firmware; core and radio chip temperatures; separate core, OTBR, Zigbee and Z-Wave restart actions; LED controls. The RAM sensor is shown as a percentage bar against the model's internal RAM capacity. The Ultima3 Ambilight section is available when its light entity exists.
 
-### Ambilight (SLZB-Ultima3)\n\nThe Ultima3 profile includes `light.slzb_ultima3_ambilight`. When the entity is available, the optional section provides an on/off control and a selector for the effects exposed by Home Assistant. Set `show_ambilight: false` to hide it.\n\n### RAM meter\n\nThe meter converts the sensor's kB reading into a percentage of the model's nominal internal RAM capacity. The capacity can be overridden with `ram_capacity_kb` in YAML or the visual editor. The percentage excludes external PSRAM.\n\n### LED controls
+### Ambilight (SLZB-Ultima3)
+
+The Ultima3 profile includes `light.slzb_ultima3_ambilight`. When the entity is available, the optional section provides an on/off control and a selector for the effects exposed by Home Assistant. Set `show_ambilight: false` to hide it.
+
+### RAM meter
+
+The meter converts the sensor's kB reading into a percentage of the model's nominal internal RAM capacity. The capacity can be overridden with `ram_capacity_kb` in YAML or the visual editor. The percentage excludes external PSRAM.
+
+### LED controls
 
 The integration exposes the LED control as a `disable_leds` switch. The card intentionally inverts its displayed state: **LEDs On** means `disable_leds: off`, and **LEDs Off** means `disable_leds: on`. LED night mode uses the switch state directly. Both controls call Home Assistant's `switch.toggle` service.
 
