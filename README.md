@@ -4,7 +4,7 @@ A configurable Lovelace card for SMLIGHT coordinators in Home Assistant.
 
 **Supported device families:** SLZB-06, SLZB-MR1 and SLZB-Ultima3  
 **Languages:** English and Dutch (automatically selected from Home Assistant)  
-**Status:** early development (0.4.0; visual editor and temperature support)
+**Status:** early development (0.5.0; configurable radio firmware sections)
 
 This is an independent community project and is not affiliated with SMLIGHT or Home Assistant. SMLIGHT and product names are trademarks of their respective owners.
 
@@ -12,7 +12,9 @@ This is an independent community project and is not affiliated with SMLIGHT or H
 
 - Model-specific product image and responsive product header
 - Icon-based connection, mode, firmware channel and radio information
-- Separate **Firmware** section with firmware status, update and restart actions
+- **Firmware** section with a Core block and up to three configurable radio blocks
+- Radio modes: Zigbee Coordinator, Zigbee Router, Zigbee Hub, Thread Only, Thread + OTBR and Z-Wave
+- Update status, installed firmware version, temperature and restart action for non-Z-Wave radios; Z-Wave shows its restart action
 - LED on/off and LED night-mode controls
 - RAM usage and device temperature when the corresponding sensors report valid values
 - Home Assistant visual editor for model, display options and entity overrides
@@ -59,11 +61,22 @@ entities:
   night: switch.your_slzb_led_night_mode
   core_update: update.your_slzb_core_firmware
   core_restart: button.your_slzb_core_restart
-  zigbee_update: update.your_slzb_zigbee_firmware
-  zigbee_restart: button.your_slzb_zigbee_restart
+  core_temperature: sensor.your_slzb_core_temperature
+radios:
+  - mode: Zigbee Coordinator
+    update: update.your_slzb_zigbee_firmware
+    version: sensor.your_slzb_zigbee_firmware_version # optional; installed_version is read from update entity when available
+    temperature: sensor.your_slzb_zigbee_temperature
+    restart: button.your_slzb_zigbee_restart
+  - mode: Thread + OTBR
+    update: update.your_slzb_otbr_firmware
+    temperature: sensor.your_slzb_otbr_temperature
+    restart: button.your_slzb_otbr_restart
+  - mode: Z-Wave
+    restart: button.your_slzb_zwave_restart
 ```
 
-All entity IDs in the example are placeholders. Check the actual IDs under **Settings → Devices & services → Entities**. A row is hidden when its entity is missing, unavailable or unknown. Temperature is discovered automatically from a temperature-related entity belonging to the selected model; set `entities.temperature` to override it. The Ultima3 RAM entity in the installation used to develop this profile currently reports `unknown`, so its RAM value is omitted until Home Assistant provides a valid reading.
+All entity IDs in the example are placeholders. Check the actual IDs under **Settings → Devices & services → Entities**. A row is hidden when its entity is missing, unavailable or unknown. Core temperature is discovered automatically where a matching entity is exposed; set `entities.core_temperature` to override it. Each radio slot can be configured independently under `radios:`. Up to three radio slots are supported. For non-Z-Wave radios, the update entity provides update status and, when available, the installed firmware version through its `installed_version` attribute. A separate `version:` entity can override/supply the version. Temperature and restart entities are configured per radio. Z-Wave intentionally displays only its restart action. The Ultima3 RAM entity in the installation used to develop this profile currently reports `unknown`, so its RAM value is omitted until Home Assistant provides a valid reading.
 
 ## Model-specific defaults
 
@@ -86,7 +99,7 @@ Each model profile uses a product photo hosted by an external product-informatio
 The card is a standalone JavaScript module and requires no build step.
 
 - Main file: `smlight-multi-card.js`
-- Version: `0.4.0`
+- Version: `0.5.0`
 - License: GNU Affero General Public License v3.0 only (AGPL-3.0-only); see [LICENSE](LICENSE).
 
 This project was developed with reference to the feature set and configuration approach of [BeGiBue/home-assistant-slzb-card](https://github.com/BeGiBue/home-assistant-slzb-card), which targets the SLZB-MRW10U. This repository is a separate implementation intended to support the SLZB-06, SLZB-MR1 and SLZB-Ultima3. The upstream project is also licensed under AGPL-3.0-only.
