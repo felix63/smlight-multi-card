@@ -3,21 +3,23 @@
 A configurable Lovelace card for SMLIGHT coordinators in Home Assistant.
 
 **Supported device families:** SLZB-06, SLZB-MR1 and SLZB-Ultima3  
-**Languages:** English and Dutch (automatically selected from the Home Assistant language)  
-**Status:** early development (0.1.0)
+**Languages:** English and Dutch (automatically selected from Home Assistant)  
+**Status:** early development (0.3.0; visual and control update, not yet tested on the dashboard)
 
 This is an independent community project and is not affiliated with SMLIGHT or Home Assistant. SMLIGHT and product names are trademarks of their respective owners.
 
 ## Features
 
-- One card intended for several SMLIGHT device families
+- Model-specific product image and responsive product header
+- Icon-based connection, mode, firmware channel and radio information
+- Separate **Radios** section with firmware status, update and restart actions
+- LED on/off and LED night-mode controls
+- RAM usage display when the sensor reports a numeric value
 - English and Dutch interface
-- Connection, connection mode, firmware channel and radio information
-- Optional firmware status and update/restart actions
-- Configurable entity IDs, so entity naming differences between integrations and models can be handled
+- Model-specific entity profiles with optional YAML overrides
 - Home Assistant theme variables and responsive layout
 
-The card does not communicate with the coordinator directly. It displays entities exposed by your Home Assistant integrations.
+The card does not communicate with the coordinator directly. It displays and controls entities exposed by your Home Assistant integration.
 
 ## Installation
 
@@ -34,7 +36,7 @@ This repository includes HACS metadata. Add it to HACS as a custom repository wi
 
 ## Lovelace configuration
 
-Start with the entities that exist in your installation. Omit unsupported entities.
+The model profile supplies the entity IDs listed below automatically. Use the `entities:` section only to override a default or to use different entity IDs.
 
 ```yaml
 type: custom:smlight-multi-card
@@ -42,33 +44,47 @@ title: Zigbee Coordinator
 model: SLZB-06 # SLZB-06, SLZB-MR1, SLZB-Ultima3 or auto
 subtitle: SMLIGHT coordinator
 confirm_actions: true
-show_firmware: true
-show_radio: true
+show_image: true
+show_firmware: true # controls the Radios section
+show_radio: true    # shows the radio mode/type sensor
+# image_url: https://example.com/my-device-image.png
 entities:
   connection: binary_sensor.your_slzb_connection
   mode: sensor.your_slzb_connection_mode
   channel: sensor.your_slzb_firmware_channel
+  ram: sensor.your_slzb_ram_usage
+  leds: switch.your_slzb_disable_leds
+  night: switch.your_slzb_led_night_mode
   core_update: update.your_slzb_core_firmware
   core_restart: button.your_slzb_core_restart
   zigbee_update: update.your_slzb_zigbee_firmware
   zigbee_restart: button.your_slzb_zigbee_restart
-  zwave_restart: button.your_slzb_zwave_restart
 ```
 
-All entity IDs above are examples. They must be replaced with the actual IDs from **Settings → Devices & services → Entities**. Firmware update and restart rows appear only when the corresponding entity exists and is available; model profiles supply defaults, while the entities section can override them.
+All entity IDs in the example are placeholders. Check the actual IDs under **Settings → Devices & services → Entities**. A row is hidden when its entity is missing, unavailable or unknown. The Ultima3 RAM entity in the installation used to develop this profile currently reports `unknown`, so its RAM value is omitted until Home Assistant provides a valid reading.
 
-## Model-specific entity mapping
+## Model-specific defaults
 
-The three device families do not necessarily expose identical sensors, update entities or controls. The card therefore uses explicit entity mapping rather than assuming that every model has the same capabilities. Unsupported features should be left out of the configuration.
+The defaults below are based on entities found in one Home Assistant installation. They are starting profiles, not universal IDs guaranteed by every integration version.
 
-The initial release is a foundation, not a claim that every model's complete entity set has already been validated. In particular, the SLZB-MR1 and Ultima3 mappings need to be checked against real Home Assistant entity registries before being documented as defaults.
+- **SLZB-06:** core and Zigbee firmware, LED controls, RAM, core restart and Zigbee restart.
+- **SLZB-MR1:** core and active Zigbee firmware, separate router/coordinator radio-type sensors, LED controls and RAM.
+- **SLZB-Ultima3:** core, OTBR and Zigbee firmware; separate core, OTBR, Zigbee and Z-Wave restart actions; LED controls. The RAM sensor is included but hidden while its state is unknown.
+
+### LED controls
+
+The integration exposes the LED control as a `disable_leds` switch. The card intentionally inverts its displayed state: **LEDs On** means `disable_leds: off`, and **LEDs Off** means `disable_leds: on`. LED night mode uses the switch state directly. Both controls call Home Assistant's `switch.toggle` service.
+
+### Image
+
+Each model profile uses a product photo hosted by an external product-information/shop website. The card loads the image remotely; it does not bundle or redistribute those image files. You can hide the image with `show_image: false` or replace it with `image_url:`.
 
 ## Development
 
 The card is a standalone JavaScript module and requires no build step.
 
 - Main file: `smlight-multi-card.js`
-- Version: `0.1.0`
+- Version: `0.3.0`
 - License: GNU Affero General Public License v3.0 only (AGPL-3.0-only); see [LICENSE](LICENSE).
 
 This project was developed with reference to the feature set and configuration approach of [BeGiBue/home-assistant-slzb-card](https://github.com/BeGiBue/home-assistant-slzb-card), which targets the SLZB-MRW10U. This repository is a separate implementation intended to support the SLZB-06, SLZB-MR1 and SLZB-Ultima3. The upstream project is also licensed under AGPL-3.0-only.
