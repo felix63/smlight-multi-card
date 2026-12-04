@@ -405,7 +405,7 @@ class SmlightMultiCardEditor extends HTMLElement {
         {label:"Automatic",value:"auto"},{label:"SLZB-06",value:"SLZB-06"},
         {label:"SLZB-MR1",value:"SLZB-MR1"},{label:"SLZB-Ultima3",value:"SLZB-Ultima3"}
       ]}}},
-      {type:"expandable",name:"display_options",title:"Display options",icon:"mdi:eye-settings",schema:[
+      {type:"expandable",name:"display_options",title:"Display options",icon:"mdi:eye-settings",flatten:true,schema:[
         {name:"show_image",label:"Show device image",selector:{boolean:{}}},
         {name:"show_firmware",label:"Show firmware",selector:{boolean:{}}},
         {name:"show_radio",label:"Show radio",selector:{boolean:{}}},
@@ -433,8 +433,37 @@ class SmlightMultiCardEditor extends HTMLElement {
   }
   _render() {
     if (!this.shadowRoot) return;
-    this.shadowRoot.innerHTML = '<style>:host{display:block} ha-form{display:block;--form-grid-min-width:150px} ha-form::part(root){gap:6px}</style><ha-form></ha-form>';
-    const form=this.shadowRoot.querySelector("ha-form");
+    let form=this.shadowRoot.querySelector("ha-form");
+    if(!form) {
+      this.shadowRoot.innerHTML = '<style>:host{display:block} ha-form{display:block;--form-grid-min-width:150px} ha-form::part(root){gap:6px}</style><ha-form></ha-form>';
+      form=this.shadowRoot.querySelector("ha-form");
+      form.addEventListener("value-changed",ev=>{
+        ev.stopPropagation();
+        const value=ev.detail.value || {};
+        const entityKeys=["connection","connection_wifi","mode","channel","core_uptime","core_temperature","ram","leds","night","core_update","core_restart","ambilight","ir_receiver","ir_emitter"];
+        const entities=Object.fromEntries(entityKeys.filter(key=>value[key]).map(key=>[key,value[key]]));
+        const radios=Array.from({length:3},(_,i)=>{
+          const n=i+1;
+          return {mode:value[`radio${n}_mode`] || "",update:value[`radio${n}_update`] || "",version:value[`radio${n}_version`] || "",restart:value[`radio${n}_restart`] || "",temperature:value[`radio${n}_temperature`] || ""};
+        }).filter(radio=>radio.mode);
+        const base={...value};
+        entityKeys.forEach(key=>delete base[key]);
+        base.ram_capacity_kb = value.ram_capacity_kb === "" ? undefined : value.ram_capacity_kb;
+        for(let i=1;i<=3;i++) for(const key of ["mode","update","version","restart","temperature"]) delete base[`radio${i}_${key}`];
+        const preserved={...this._config};
+        delete preserved.subtitle;
+        entityKeys.forEach(key=>delete preserved[key]);
+        for(let i=1;i<=3;i++) for(const key of ["mode","update","version","restart","temperature"]) delete preserved[`radio${i}_${key}`];
+        const modelChanged=Boolean(value.model && value.model!==this._config.model);
+        const config={...preserved,...base,type:"custom:smlight-multi-card",entities,radios};
+        this._config=config;
+        if(modelChanged) {
+          form.schema=this._schema(value.model);
+          this._schemaModel=value.model;
+        }
+        this.dispatchEvent(new CustomEvent("config-changed",{detail:{config},bubbles:true,composed:true}));
+      });
+    }
     form.hass=this._hass;
     form.data={
       title:this._config.title ?? this._config.name ?? "SMLIGHT",
@@ -452,32 +481,28 @@ class SmlightMultiCardEditor extends HTMLElement {
       ram_capacity_kb:this._config.ram_capacity_kb ?? PROFILES[this._config.model]?.ram_capacity_kb ?? "",
       ...Object.fromEntries(Array.from({length:3},(_,i)=>{const n=i+1;return [[`radio${n}_mode`,this._config[`radio${n}_mode`] || ""],[`radio${n}_update`,this._config[`radio${n}_update`] || ""],[`radio${n}_restart`,this._config[`radio${n}_restart`] || ""],[`radio${n}_temperature`,this._config[`radio${n}_temperature`] || ""],[`radio${n}_version`,this._config[`radio${n}_version`] || ""]]}).flat())
     };
-    form.schema=this._schema(this._config.model);
-    form.addEventListener("value-changed",ev=>{
-      ev.stopPropagation();
-      const value=ev.detail.value || {};
-      const entityKeys=["connection","connection_wifi","mode","channel","core_uptime","core_temperature","ram","leds","night","core_update","core_restart","ambilight","ir_receiver","ir_emitter"];
-      const entities=Object.fromEntries(entityKeys.filter(key=>value[key]).map(key=>[key,value[key]]));
-      const radios=Array.from({length:3},(_,i)=>{
-        const n=i+1;
-        return {mode:value[`radio${n}_mode`] || "",update:value[`radio${n}_update`] || "",version:value[`radio${n}_version`] || "",restart:value[`radio${n}_restart`] || "",temperature:value[`radio${n}_temperature`] || ""};
-      }).filter(radio=>radio.mode);
-      const base={...value};
-      entityKeys.forEach(key=>delete base[key]);
-      base.ram_capacity_kb = value.ram_capacity_kb === "" ? undefined : value.ram_capacity_kb;
-      for(let i=1;i<=3;i++) for(const key of ["mode","update","version","restart","temperature"]) delete base[`radio${i}_${key}`];
-      const preserved={...this._config};
-      delete preserved.subtitle;
-      entityKeys.forEach(key=>delete preserved[key]);
-      for(let i=1;i<=3;i++) for(const key of ["mode","update","version","restart","temperature"]) delete preserved[`radio${i}_${key}`];
-      const modelChanged=Boolean(value.model && value.model!==this._config.model);
-      const config={...preserved,...base,type:"custom:smlight-multi-card",entities,radios};
-      this._config=config;
-      if(modelChanged) form.schema=this._schema(value.model);
-      this.dispatchEvent(new CustomEvent("config-changed",{detail:{config},bubbles:true,composed:true}));
-    });;
-  }
-}
+    if(this._schemaModel !== (this._config.model ?? "auto") || !form.schema) {
+      form.schema=this._schema(this._config.model);
+      this._schemaModel=this._config.model ?? "auto";
+    }
+    form.computeLabel=(schema)=>{
+      const labels={
+        show_image:"Show device image",show_firmware:"Show firmware",show_radio:"Show radio firmware",
+        show_ram:"Show RAM usage",show_leds:"Show LED controls",show_ambilight:"Show Ambilight",
+        show_ir:"Show IR activity",radio1_mode:"Radio 1 mode",radio1_update:"Radio 1 firmware update entity",
+        radio1_version:"Radio 1 firmware version entity",radio1_temperature:"Radio 1 temperature sensor",
+        radio1_restart:"Radio 1 restart button",radio2_mode:"Radio 2 mode",radio2_update:"Radio 2 firmware update entity",
+        radio2_version:"Radio 2 firmware version entity",radio2_temperature:"Radio 2 temperature sensor",
+        radio2_restart:"Radio 2 restart button",radio3_mode:"Radio 3 mode",radio3_update:"Radio 3 firmware update entity",
+        radio3_version:"Radio 3 firmware version entity",radio3_temperature:"Radio 3 temperature sensor",
+        radio3_restart:"Radio 3 restart button",confirm_actions:"Confirm restart actions",ram_capacity_kb:"RAM capacity (kB)"
+      };
+      if(labels[schema.name]) return labels[schema.name];
+      if(schema.name?.startsWith("radio")) return schema.name.replaceAll("_"," ").replace(/\b\w/g,ch=>ch.toUpperCase());
+      const entityLabels={connection:"Ethernet connection entity",connection_wifi:"Wi-Fi connection entity",mode:"Connection mode entity",channel:"Firmware channel entity",core_uptime:"Core uptime entity",core_temperature:"Core temperature entity",ram:"RAM usage entity",leds:"LED disable switch",night:"LED night mode switch",core_update:"Core firmware update entity",core_restart:"Core restart button",ambilight:"Ambilight light entity",ir_receiver:"IR receiver entity",ir_emitter:"IR transmitter entity",title:"Card title",model:"Device model"};
+      return entityLabels[schema.name] || schema.name;
+    };
+  }}
 if (!customElements.get("smlight-multi-card-editor")) customElements.define("smlight-multi-card-editor",SmlightMultiCardEditor);
 
 if (!customElements.get("smlight-multi-card")) customElements.define("smlight-multi-card",SmlightMultiCard);
