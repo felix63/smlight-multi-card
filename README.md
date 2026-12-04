@@ -29,9 +29,10 @@ The card does not communicate with the coordinator directly. It displays and con
 ### Manual
 
 1. Copy `smlight-multi-card.js` to `/config/www/smlight-multi-card.js`.
-2. In Home Assistant, open **Settings → Dashboards → Resources**.
-3. Add `/local/smlight-multi-card.js` as a JavaScript module.
-4. Add a **Manual** card to a dashboard and use the visual editor or the YAML below.
+2. Copy the complete repository `images/` folder to `/config/www/images/` (keep the folder name `images`).
+3. In Home Assistant, open **Settings → Dashboards → Resources**.
+4. Add `/local/smlight-multi-card.js` as a JavaScript module.
+5. Add a **Manual** card to a dashboard and use the visual editor or the YAML below.
 
 ### HACS
 
