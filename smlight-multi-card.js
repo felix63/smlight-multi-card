@@ -7,7 +7,7 @@ const VERSION = "0.1.0";
 const MODELS = ["SLZB-06", "SLZB-MR1", "SLZB-Ultima3"];
 const TEXT = {
   en: {
-    connection:"Connection", mode:"Mode", channel:"Firmware channel", radio:"Radio",
+    connected:"Connected", connection:"Connection", mode:"Mode", channel:"Firmware channel", radio:"Radio",
     firmware:"Firmware", core:"Core", zigbee:"Zigbee", zwave:"Z-Wave",
     update:"Update available", current:"Up to date", installing:"Installing",
     unavailable:"Unavailable", notConfigured:"Not configured", restart:"Restart",
@@ -15,7 +15,7 @@ const TEXT = {
     settings:"Configure entity IDs in the card YAML to show additional details."
   },
   nl: {
-    connection:"Verbinding", mode:"Modus", channel:"Firmwarekanaal", radio:"Radio",
+    connected:"Verbonden", connection:"Verbinding", mode:"Modus", channel:"Firmwarekanaal", radio:"Radio",
     firmware:"Firmware", core:"Core", zigbee:"Zigbee", zwave:"Z-Wave",
     update:"Update beschikbaar", current:"Actueel", installing:"Installeren",
     unavailable:"Niet beschikbaar", notConfigured:"Niet ingesteld", restart:"Herstarten",
@@ -65,12 +65,13 @@ class SmlightMultiCard extends HTMLElement {
   _findEntity(keys, hints=[]) {
     const configured = keys.map(k => this._config.entities?.[k]).find(Boolean);
     if (configured) return configured;
+    // Best-effort discovery only. Explicit entity mapping in YAML always takes priority.
     const states = Object.entries(this._hass?.states || {});
     const wanted = hints.map(x => x.toLowerCase());
-    const modelSlug = slug(this._config.name);
+    const prefix = String(this._config.entity_prefix || "").toLowerCase();
     const candidates = states.filter(([id, st]) => {
       const hay = (id + " " + (st.attributes?.friendly_name || "")).toLowerCase();
-      return (!modelSlug || hay.includes(modelSlug)) && wanted.some(h => hay.includes(h));
+      return (!prefix || hay.includes(prefix)) && wanted.some(h => hay.includes(h));
     });
     return candidates[0]?.[0] || null;
   }
@@ -79,7 +80,7 @@ class SmlightMultiCard extends HTMLElement {
     const st = this._state(entityId);
     if (!st) return "";
     const value = kind === "connection"
-      ? (["on","connected","online"].includes(String(st.state).toLowerCase()) ? "Connected" : st.state)
+      ? (["on","connected","online"].includes(String(st.state).toLowerCase()) ? TEXT[langFor(this._hass)].connected : st.state)
       : st.state;
     const display = st.attributes?.friendly_name || label;
     return `<div class="row"><span class="label">${esc(label || display)}</span><span class="value">${esc(value)}</span></div>`;
