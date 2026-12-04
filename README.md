@@ -55,7 +55,7 @@ entities:
   zwave_restart: button.your_slzb_zwave_restart
 ```
 
-All entity IDs above are examples. They must be replaced with the actual IDs from **Settings → Devices & services → Entities**. Firmware update and restart rows appear only when their entities are configured and available.
+All entity IDs above are examples. They must be replaced with the actual IDs from **Settings → Devices & services → Entities**. Firmware update and restart rows appear only when the corresponding entity exists and is available; model profiles supply defaults, while the entities section can override them.
 
 ## Model-specific entity mapping
 
