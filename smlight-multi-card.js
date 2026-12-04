@@ -15,7 +15,7 @@ const TEXT = {
     settings:"Configure entity IDs in the card YAML to show additional details."
   },
   nl: {
-    connected:"Verbonden", connection:"Verbinding", mode:"Modus", channel:"Firmwarekanaal", radio:"Radio", radios:"Radios",
+    connected:"Verbonden", connection:"Verbinding", mode:"Modus", channel:"Firmwarekanaal", radio:"Radio", radios:"Radios", radios:"Radios",
     firmware:"Firmware", core:"Core", zigbee:"Zigbee", zwave:"Z-Wave", otbr:"OpenThread Border Router", disconnected:"Niet verbonden",
     update:"Update beschikbaar", current:"Actueel", installing:"Installeren", memory:"RAM-gebruik", leds:"LEDs", night:"LED-nachtmodus", on:"Aan", off:"Uit", updateAction:"Bijwerken",
     unavailable:"Niet beschikbaar", notConfigured:"Niet ingesteld", restart:"Herstarten",
@@ -116,7 +116,7 @@ class SmlightMultiCard extends HTMLElement {
       ? (["on","connected","online"].includes(String(raw).toLowerCase()) ? TEXT[langFor(this._hass)].connected : TEXT[langFor(this._hass)].disconnected)
       : String(raw) + (unit ? " " + unit : "");
     const display = st.attributes?.friendly_name || label;
-    const icons = {Connection:"lan-connect",Verbinding:"lan-connect",Mode:"swap-horizontal",Modus:"swap-horizontal","Firmware channel":"update",Firmwarekanaal:"update",Radio:"radio-tower"};
+    const icons = {Connection:"lan-connect",Verbinding:"lan-connect",Mode:"swap-horizontal",Modus:"swap-horizontal","Firmware channel":"update",Firmwarekanaal:"update",Radio:"radio-tower",Memory:"memory","RAM usage":"memory","RAM-gebruik":"memory","Zigbee router":"zigbee","Zigbee coordinator":"zigbee"};
     return `<div class="row"><ha-icon icon="mdi:${esc(icons[label] || "information-outline")}"></ha-icon><div><span class="label">${esc(label || display)}</span><span class="value">${esc(value)}</span></div></div>`;
   }
 
@@ -212,6 +212,8 @@ class SmlightMultiCard extends HTMLElement {
       this.shadowRoot.querySelectorAll("button[data-action]").forEach(button => {
         button.addEventListener("click", () => this._action(button.dataset.action, button.dataset.entity, button.dataset.label || button.dataset.entity));
       });
+      const image = this.shadowRoot.querySelector(".product-image");
+      if (image) image.addEventListener("error", () => { image.style.display = "none"; });
     }
   }
 
