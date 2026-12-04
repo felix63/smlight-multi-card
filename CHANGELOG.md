@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0
+
+- Replaced remotely hosted device photos with bundled local SVG illustrations for all three models.
+- Added protocol-specific icons: `mdi:chip` for Core, `mdi:zigbee` for Zigbee, `mdi:matter` for Thread/OTBR and `mdi:z-wave` for Z-Wave.
+- Fixed the visual editor dropping the required Lovelace `type` property when emitting an updated configuration.
+
 ## 0.5.0
 
 - Kept the Core firmware block and added configurable core-temperature display.
