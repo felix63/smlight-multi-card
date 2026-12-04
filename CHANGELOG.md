@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.0
+
+- Hardened visual-editor updates: every emitted configuration now retains the required `custom:smlight-multi-card` type and preserves existing card options and entity mappings.
+- Kept the editor compact with collapsible, per-radio groups; Z-Wave now hides update, version and temperature fields that do not apply to that mode.
+- Limited Ambilight configuration controls to the SLZB-Ultima3 profile and retained optional power/effect controls in the card.
+- Refined RAM usage presentation as a graphical percentage of the model's internal RAM capacity, alongside used and total memory.
+- Consolidated the protocol-specific icons and bundled local model illustrations introduced in 0.6.0.
+
 ## 0.6.0
 
 - Replaced remotely hosted device photos with bundled local SVG illustrations for all three models.
