@@ -133,11 +133,14 @@ class SmlightMultiCard extends HTMLElement {
   _render() {
     if (!this.shadowRoot || !this._hass || !this._config) return;
     const t = TEXT[langFor(this._hass)];
-    const e = this._config.entities || {};
-    const connection = this._findEntity(["connection"],["internet","connection","online"]);
-    const mode = this._findEntity(["mode"],["connection mode","mode"]);
-    const channel = this._findEntity(["channel"],["firmware channel","channel"]);
-    const radio = this._findEntity(["radio","zigbee_type"],["radio protocol","zigbee type","radio"]);
+    const profile = PROFILES[this._config.model] || {};
+    const e = {...profile, ...(this._config.entities || {})};
+    const connection = e.connection || this._findEntity(["connection"],["internet","connection","online"]);
+    const mode = e.mode || this._findEntity(["mode"],["connection mode","mode"]);
+    const channel = e.channel || this._findEntity(["channel"],["firmware channel","channel"]);
+    const radios = (profile.radios || []).map(([label,id]) => [
+      label, this._config.entities?.[slug(label)] || id
+    ]).filter(([,id]) => this._state(id));
     const model = MODELS.includes(this._config.model) ? this._config.model : (this._config.model === "auto" ? "SMLIGHT coordinator" : this._config.model);
     const rows = [
       this._entityRow(t.connection, connection, "connection"),
@@ -147,6 +150,7 @@ class SmlightMultiCard extends HTMLElement {
     ].join("");
     const firmware = this._config.show_firmware ? [
       this._firmwareRow(t.core,e.core_update,e.core_restart,t),
+      this._firmwareRow(t.otbr,e.otbr_update,e.otbr_restart,t),
       this._firmwareRow(t.zigbee,e.zigbee_update,e.zigbee_restart,t),
       this._firmwareRow(t.zwave,e.zwave_update,e.zwave_restart,t)
     ].join("") : "";
