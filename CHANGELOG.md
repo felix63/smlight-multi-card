@@ -6,6 +6,7 @@
 - Replaced the fixed firmware rows with up to three configurable radio sections.
 - Added six selectable radio modes: Zigbee Coordinator, Zigbee Router, Zigbee Hub, Thread Only, Thread + OTBR and Z-Wave.
 - Added per-radio update status, firmware version, temperature and restart configuration; Z-Wave shows restart only.
+- Added the detected core and radio chip-temperature entities to the SLZB-06, MR1 and Ultima3 model profiles.
 - Extended the visual editor with radio mode and entity selectors.
 
 
