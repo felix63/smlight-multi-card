@@ -300,7 +300,7 @@ class SmlightMultiCard extends HTMLElement {
         h2{font-size:18px;font-weight:600;line-height:1.3;margin:0}
         .model{font-size:12px;color:var(--secondary-text-color);margin-top:3px}
         .chip{font-size:11px;padding:4px 8px;border-radius:20px;background:var(--secondary-background-color);white-space:nowrap}
-.rows{display:flex;align-items:center;gap:8px 22px;flex-wrap:wrap;margin:2px 0 10px}.rows>.row{flex:0 1 auto}.infrared-row{display:flex;align-items:center;gap:10px 24px;flex-wrap:wrap;padding:5px 0 10px}.infrared-row>.row{flex:1 1 190px;min-width:0}
+.rows{display:flex;align-items:center;gap:8px 22px;flex-wrap:wrap;margin:2px 0 10px}.rows>.row{flex:0 1 auto}.infrared-row{display:flex;align-items:center;gap:10px 24px;flex-wrap:wrap;padding:5px 0 10px}.infrared-row>.row{flex:1 1 0;min-width:150px}
         .row{display:flex;align-items:center;gap:8px;min-width:0}.row ha-icon{--mdc-icon-size:20px;color:var(--primary-color);flex:0 0 auto}.row>div{display:flex;flex-direction:column;gap:3px;min-width:0}
         .label,small{font-size:12px;color:var(--secondary-text-color)}
         .value{font-size:14px;overflow-wrap:anywhere}
@@ -385,7 +385,6 @@ class SmlightMultiCardEditor extends HTMLElement {
   setConfig(config) {
     const existingForm=this.shadowRoot?.querySelector("ha-form");
     if(existingForm && JSON.stringify(config)===JSON.stringify(this._config)) return;
-    const sameModel=existingForm && (config.model ?? "auto")===(this._config.model ?? "auto");
     const modelProfile=PROFILES[config.model] || {};
     const radios = Array.from({length:3},(_,index)=>({...((modelProfile.radios || [])[index] || {}),...((config.radios || [])[index] || {})}));
     this._config = {...config, ...config.entities, type: "custom:smlight-multi-card"};
@@ -397,7 +396,7 @@ class SmlightMultiCardEditor extends HTMLElement {
       this._config[`radio${n}_temperature`]=radio.temperature || "";
       this._config[`radio${n}_version`]=radio.version || "";
     });
-    if(!sameModel) this._render();
+    this._render();
   }
   _schema(model=this._config.model) {
     const fields=[
