@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.11.1
+
+- Fixed missing display-option labels by supplying explicit Home Assistant `ha-form` label resolution.
+- Restored flattened display-option values so they remain top-level card configuration fields.
+- Reused the existing `ha-form` element when configuration updates arrive, preserving the expanded section while toggling options.
+
 ## 0.11.0
 
 - Added the assigned Home Assistant area name to the device header when the device registry exposes its area.
