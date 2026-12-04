@@ -3,7 +3,7 @@
  * Supports SLZB-06, SLZB-MR1 and SLZB-Ultima3.
  * Independent community project; see README for attribution and license.
  */
-const VERSION = "0.7.0";
+const VERSION = "0.8.0";
 const MODELS = ["SLZB-06", "SLZB-MR1", "SLZB-Ultima3"];
 const TEXT = {
   en: {
@@ -332,7 +332,7 @@ class SmlightMultiCardEditor extends HTMLElement {
   setConfig(config) {
     const modelProfile=PROFILES[config.model] || {};
     const radios = Array.from({length:3},(_,index)=>({...((modelProfile.radios || [])[index] || {}),...((config.radios || [])[index] || {})}));
-    this._config = {...config, ...config.entities};
+    this._config = {...config, ...config.entities, type: "custom:smlight-multi-card"};
     radios.forEach((radio,index)=>{
       const n=index+1;
       this._config[`radio${n}_mode`]=radio.mode || "";
@@ -355,16 +355,18 @@ class SmlightMultiCardEditor extends HTMLElement {
       {name:"show_firmware",label:"Show firmware section",selector:{boolean:{}}},
       {name:"show_radio",label:"Show radio information",selector:{boolean:{}}},
       {name:"confirm_actions",label:"Confirm restart actions",selector:{boolean:{}}},
-      ...["connection","mode","channel","core_temperature","ram","leds","night","core_update","core_restart","ambilight"].map(name=>({
+      ...["connection","mode","channel","core_temperature","ram","leds","night","core_update","core_restart"].map(name=>({
         name,label:name.replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase()),selector:{entity:{}}
       })),
+      {name:"ambilight",label:"Ambilight light",selector:{entity:{}},visible:{field:"model",value:"SLZB-Ultima3"}},
       {name:"ram_capacity_kb",label:"RAM capacity (kB)",selector:{number:{min:1,max:8192,step:1,mode:"box",unit_of_measurement:"kB"}}},
-      {name:"show_ambilight",label:"Show Ambilight section",selector:{boolean:{}}}
+      {name:"show_ambilight",label:"Show Ambilight section",selector:{boolean:{}},visible:{field:"model",value:"SLZB-Ultima3"}}
     ];
     for(let i=1;i<=3;i++){
       fields.push({type:"expandable",name:`radio${i}`,title:`Radio ${i}`,icon:"mdi:radio-tower",flatten:true,schema:[
-        {name:`radio${i}_mode`,label:"Mode",selector:{select:{mode:"dropdown",options:RADIO_MODES.map(value=>({label:value,value}))}}},
-        ...["update","version","restart","temperature"].map(field=>({name:`radio${i}_${field}`,label:field.charAt(0).toUpperCase()+field.slice(1),selector:{entity:{}}}))
+        {name:`radio${i}_mode`,label:"Radio mode",selector:{select:{mode:"dropdown",options:RADIO_MODES.map(value=>({label:value,value}))}}},
+        ...["update","version","temperature"].map(field=>({name:`radio${i}_${field}`,label:({update:"Firmware update entity",version:"Firmware version entity",temperature:"Temperature sensor"})[field],selector:{entity:{}},visible:{field:`radio${i}_mode`,value:"Z-Wave",operator:"not_eq"}})),
+        {name:`radio${i}_restart`,label:"Restart button",selector:{entity:{}}}
       ]});
     }
     return fields;
@@ -402,7 +404,10 @@ class SmlightMultiCardEditor extends HTMLElement {
       entityKeys.forEach(key=>delete base[key]);
       base.ram_capacity_kb = value.ram_capacity_kb === "" ? undefined : value.ram_capacity_kb;
       for(let i=1;i<=3;i++) for(const key of ["mode","update","version","restart","temperature"]) delete base[`radio${i}_${key}`];
-      const config={...base,type:this._config.type || "custom:smlight-multi-card",entities,radios};
+      const preserved={...this._config};
+      entityKeys.forEach(key=>delete preserved[key]);
+      for(let i=1;i<=3;i++) for(const key of ["mode","update","version","restart","temperature"]) delete preserved[`radio${i}_${key}`];
+      const config={...preserved,...base,type:"custom:smlight-multi-card",entities,radios};
       this._config=config;
       this.dispatchEvent(new CustomEvent("config-changed",{detail:{config},bubbles:true,composed:true}));
     });;
