@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.11.0
+
+- Added the assigned Home Assistant area name to the device header when the device registry exposes its area.
+- Changed Core uptime to show elapsed duration since the sensor's start timestamp, including timestamp-class sensors.
+- Added explicit labels to visual-editor radio fields and removed flattened option groups so toggle and entity labels remain visible.
+- Preserved the open visual-editor section when a setting is toggled by avoiding an unnecessary editor rebuild.
+- Kept the IR receiver and transmitter activity fields together on one responsive row.
+- Corrected the MR1 Core temperature entity to `sensor.slzb_mr1_core_chip_temp`.
+- Updated the Ultima3 profile with the supplied Core uptime, Zigbee update/restart entities and 520 kB RAM capacity.
+
 ## 0.10.0
 
 - Replaced the three connection indicators with a plain information row showing only the active Ethernet, Wi-Fi or USB connection and its connected/disconnected status.
