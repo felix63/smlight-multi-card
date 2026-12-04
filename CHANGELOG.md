@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.9.0
+
+- Switched model artwork references to the bundled PNG files.
+- Removed the subtitle field and subtitle display.
+- Removed the Zigbee coordinator/radio-type row from general card information.
+- Moved Ambilight effect selection and power toggle onto one line; removed top divider lines above Ambilight and RAM usage.
+- Added Ultima3 IR receiver and IR emitter activity rows.
+- Corrected Ultima3 Ethernet and RAM entity IDs.
+- Added Ethernet, Wi-Fi and USB connection indicators with active/inactive styling and selected-mode outline.
+- Grouped the three display toggles in one Visual Editor section with readable labels.
+
 ## 0.8.0
 
 - Hardened visual-editor updates: every emitted configuration now retains the required `custom:smlight-multi-card` type and preserves existing card options and entity mappings.
