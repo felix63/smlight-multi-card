@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.11.2
+- Embed the three device PNGs in the card module so HACS installs the images together with the JavaScript file.
+
 ## 0.11.1
 
 - Fixed missing display-option labels by supplying explicit Home Assistant `ha-form` label resolution.
