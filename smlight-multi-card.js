@@ -145,8 +145,10 @@ class SmlightMultiCard extends HTMLElement {
       ? `<button data-action="update" data-entity="${esc(updateId)}">${esc(t.updateAction)}</button>` : "";
     const restartButton = restartId && this._state(restartId)
       ? `<button class="secondary" data-action="restart" data-entity="${esc(restartId)}" data-label="${esc(label)}">${esc(t.restart)}</button>` : "";
-    const tempHtml = temp && !["unknown","unavailable","none"].includes(String(temp.state).toLowerCase())
-      ? `<span class="detail"><ha-icon icon="mdi:thermometer"></ha-icon>${esc(temp.state)} ${esc(temp.attributes?.unit_of_measurement || "°C")}</span>` : "";
+    const validTemp = temp && !["unknown","unavailable","none"].includes(String(temp.state).toLowerCase());
+    const tempHtml = validTemp
+      ? `<span class="detail"><ha-icon icon="mdi:thermometer"></ha-icon>${esc(temp.state)} ${esc(temp.attributes?.unit_of_measurement || "°C")}</span>`
+      : (!isCore ? `<span class="detail"><ha-icon icon="mdi:thermometer"></ha-icon>${esc(t.unavailable)}</span>` : "");
     const versionEntity = this._state(versionId);
     const externalVersion = versionEntity && !["unknown","unavailable","none"].includes(String(versionEntity.state).toLowerCase()) ? versionEntity.state : "";
     const versionHtml = version || externalVersion || !isCore ? `<span class="detail"><ha-icon icon="mdi:tag-outline"></ha-icon>${esc(version || externalVersion || t.unavailable)}</span>` : "";
@@ -164,7 +166,11 @@ class SmlightMultiCard extends HTMLElement {
     const temperature = radio.temperature || null;
     const version = radio.version || null;
     // Z-Wave firmware management is not exposed by the current SMLIGHT integration profile.
-    if (isZwave) return this._firmwareRow(label,null,restart,t,null,false);
+    if (isZwave) {
+      const restartButton = restart && this._state(restart)
+        ? `<button class="secondary" data-action="restart" data-entity="${esc(restart)}" data-label="${esc(label)}">${esc(t.restart)}</button>` : "";
+      return `<section class="firmware-card radio-card"><div class="section-title"><ha-icon class="radio-symbol" icon="mdi:waves"></ha-icon><strong>${esc(label)}</strong></div><div class="actions">${restartButton}</div></section>`;
+    }
     return this._firmwareRow(label,update,restart,t,temperature,false,version);
   }
 
