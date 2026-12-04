@@ -356,7 +356,7 @@ class SmlightMultiCardEditor extends HTMLElement {
       {name:"show_radio",label:"Show radio information",selector:{boolean:{}}},
       {name:"confirm_actions",label:"Confirm restart actions",selector:{boolean:{}}},
       ...["connection","mode","channel","core_temperature","ram","leds","night","core_update","core_restart","ambilight"].map(name=>({
-        name,label:name.replaceAll("_"," ").replace(/\\b\\w/g,c=>c.toUpperCase()),selector:{entity:{}}
+        name,label:name.replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase()),selector:{entity:{}}
       })),
       {name:"ram_capacity_kb",label:"RAM capacity (kB)",selector:{number:{min:1,max:8192,step:1,mode:"box",unit_of_measurement:"kB"}}},
       {name:"show_ambilight",label:"Show Ambilight section",selector:{boolean:{}}}
