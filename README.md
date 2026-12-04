@@ -4,21 +4,21 @@ A configurable Lovelace card for SMLIGHT coordinators in Home Assistant.
 
 **Supported device families:** SLZB-06, SLZB-MR1 and SLZB-Ultima3  
 **Languages:** English and Dutch (automatically selected from Home Assistant)  
-**Status:** early development (0.8.0; grouped editor and configuration reliability)
+**Status:** early development (0.9.0; Ultima3 connection and IR details)
 
 This is an independent community project and is not affiliated with SMLIGHT or Home Assistant. SMLIGHT and product names are trademarks of their respective owners.
 
 ## Features
 
-- Model-specific bundled SVG device artwork and responsive product header
-- Icon-based connection, mode, firmware channel and radio information
+- Model-specific bundled PNG device artwork and responsive product header
+- Icon-based Ethernet, Wi-Fi and USB connection status, firmware channel and IR receiver/transmitter activity
 - **Firmware** section with a Core block and up to three configurable radio blocks
 - Radio modes: Zigbee Coordinator, Zigbee Router, Zigbee Hub, Thread Only, Thread + OTBR and Z-Wave
 - Update status, installed firmware version, temperature and restart action for non-Z-Wave radios; Z-Wave shows its restart action
 - LED on/off and LED night-mode controls
 - Graphical RAM-usage meter with model-specific internal-memory capacity, percentage and used/total display
 - Optional Ultima3 Ambilight controls (power and effect selection), configurable only for the Ultima3 profile
-- Compact visual editor with each radio's settings grouped in a collapsible section; Z-Wave hides non-applicable firmware fields
+- Compact visual editor with grouped display options and per-radio settings; Z-Wave hides non-applicable firmware fields
 - Home Assistant visual editor for model, display options and entity overrides
 - English and Dutch interface
 - Model-specific entity profiles with optional YAML overrides
@@ -48,19 +48,20 @@ The model profile supplies the entity IDs listed below automatically. Use the `e
 type: custom:smlight-multi-card
 title: Zigbee Coordinator
 model: SLZB-06 # SLZB-06, SLZB-MR1, SLZB-Ultima3 or auto
-subtitle: SMLIGHT coordinator
 confirm_actions: true
 show_image: true
 show_firmware: true # controls the Firmware section
-show_radio: true    # shows the radio mode/type sensor
+show_radio: true    # shows Ultima3 connection status indicators
 # image_url: https://example.com/my-device-image.png
 entities:
-  connection: binary_sensor.your_slzb_connection
+  connection: binary_sensor.your_slzb_ethernet
   mode: sensor.your_slzb_connection_mode
   channel: sensor.your_slzb_firmware_channel
   temperature: sensor.your_slzb_temperature
   ram: sensor.your_slzb_ram_usage
   ambilight: light.slzb_ultima3_ambilight # optional, Ultima3 only
+  ir_receiver: infrared.living_room_slzb_ultima3_infrared_receiver
+  ir_emitter: infrared.slzb_ultima3_ir_emitter
   leds: switch.your_slzb_disable_leds
   night: switch.your_slzb_led_night_mode
   core_update: update.your_slzb_core_firmware
@@ -90,11 +91,11 @@ The defaults below are based on entities found in one Home Assistant installatio
 
 - **SLZB-06:** core and Zigbee firmware, core/Zigbee chip temperatures, LED controls, RAM and restart actions.
 - **SLZB-MR1:** core and active Zigbee firmware, separate router/coordinator radio-type and chip-temperature sensors, LED controls and RAM.
-- **SLZB-Ultima3:** core, OTBR and Zigbee firmware; core and radio chip temperatures; separate core, OTBR, Zigbee and Z-Wave restart actions; LED controls. The RAM sensor is shown as a percentage bar against the model's internal RAM capacity. The Ultima3 Ambilight section is available when its light entity exists.
+- **SLZB-Ultima3:** core, OTBR and Zigbee firmware; core and radio chip temperatures; separate core, OTBR, Zigbee and Z-Wave restart actions; LED controls. The RAM sensor is shown as a percentage bar against the model's internal RAM capacity. The Ultima3 Ambilight section is available when its light entity exists. The card also shows the last receiver and emitter timestamps when the infrared entities are available.
 
 ### Ambilight (SLZB-Ultima3)
 
-The Ultima3 profile includes `light.slzb_ultima3_ambilight`. When the entity is available, the optional section provides an on/off control and a selector for the effects exposed by Home Assistant. Set `show_ambilight: false` to hide it.
+The Ultima3 profile includes `light.slzb_ultima3_ambilight`, `binary_sensor.slzb_ultima3_ethernet`, `binary_sensor.slzb_ultima3_internet`, `infrared.living_room_slzb_ultima3_infrared_receiver` and `infrared.slzb_ultima3_ir_emitter`. Connection indicators show Ethernet, Wi-Fi and USB status; the selected connection mode is outlined. When the entity is available, the optional section provides an on/off control and a selector for the effects exposed by Home Assistant. Set `show_ambilight: false` to hide it.
 
 ### RAM meter
 
@@ -106,14 +107,14 @@ The integration exposes the LED control as a `disable_leds` switch. The card int
 
 ### Images
 
-The repository bundles original SVG illustrations for the SLZB-06, SLZB-MR1 and SLZB-Ultima3 in `images/`. They are loaded relative to the card JavaScript module, so they work with both HACS and manual installation without an external image host. You can hide the illustration with `show_image: false` or override it with `image_url:`.
+The repository bundles PNG illustrations for the SLZB-06, SLZB-MR1 and SLZB-Ultima3 in `images/`. They are loaded relative to the card JavaScript module, so they work with both HACS and manual installation without an external image host. You can hide the illustration with `show_image: false` or override it with `image_url:`.
 
 ## Development
 
 The card is a standalone JavaScript module and requires no build step.
 
 - Main file: `smlight-multi-card.js`
-- Version: `0.8.0`
+- Version: `0.9.0`
 - License: GNU Affero General Public License v3.0 only (AGPL-3.0-only); see [LICENSE](LICENSE).
 
 This project was developed with reference to the feature set and configuration approach of [BeGiBue/home-assistant-slzb-card](https://github.com/BeGiBue/home-assistant-slzb-card), which targets the SLZB-MRW10U. This repository is a separate implementation intended to support the SLZB-06, SLZB-MR1 and SLZB-Ultima3. The upstream project is also licensed under AGPL-3.0-only.
