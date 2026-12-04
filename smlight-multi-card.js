@@ -109,9 +109,12 @@ class SmlightMultiCard extends HTMLElement {
   _entityRow(label, entityId, kind="text") {
     const st = this._state(entityId);
     if (!st) return "";
+    const raw = st.state;
+    if (["unknown","unavailable","none"].includes(String(raw).toLowerCase())) return "";
+    const unit = st.attributes?.unit_of_measurement || "";
     const value = kind === "connection"
-      ? (["on","connected","online"].includes(String(st.state).toLowerCase()) ? TEXT[langFor(this._hass)].connected : st.state)
-      : st.state;
+      ? (["on","connected","online"].includes(String(raw).toLowerCase()) ? TEXT[langFor(this._hass)].connected : TEXT[langFor(this._hass)].disconnected)
+      : String(raw) + (unit ? " " + unit : "");
     const display = st.attributes?.friendly_name || label;
     const icons = {Connection:"lan-connect",Verbinding:"lan-connect",Mode:"swap-horizontal",Modus:"swap-horizontal","Firmware channel":"update",Firmwarekanaal:"update",Radio:"radio-tower"};
     return `<div class="row"><ha-icon icon="mdi:${esc(icons[label] || "information-outline")}"></ha-icon><div><span class="label">${esc(label || display)}</span><span class="value">${esc(value)}</span></div></div>`;
@@ -169,20 +172,22 @@ class SmlightMultiCard extends HTMLElement {
       this._firmwareRow(t.zigbee,e.zigbee_update,e.zigbee_restart,t),
       this._firmwareRow(t.zwave,e.zwave_update,e.zwave_restart,t)
     ].join("") : "";
-    const hasContent = rows || firmware;
+    const memory = this._entityRow(t.memory,e.ram);
+    const toggles = [this._toggleControl(e.leds,t.leds,"led-on",true),this._toggleControl(e.night,t.night,"weather-night",false)].join("");
+    const hasContent = rows || firmware || memory || toggles;
     const html = `
       <style>
         :host{display:block;color:var(--primary-text-color)}
         ha-card{overflow:hidden;padding:16px;background:var(--ha-card-background,var(--card-background-color))}
-        .header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+        .hero{display:flex;align-items:center;gap:14px;padding:12px;border-radius:10px;background:var(--secondary-background-color);margin-bottom:12px}.product-image{width:105px;height:92px;object-fit:contain;flex:0 0 105px;filter:drop-shadow(0 4px 7px rgba(0,0,0,.12))}.heading{min-width:0;flex:1}
         h2{font-size:18px;font-weight:600;line-height:1.3;margin:0}
         .model{font-size:12px;color:var(--secondary-text-color);margin-top:3px}
         .chip{font-size:11px;padding:4px 8px;border-radius:20px;background:var(--secondary-background-color);white-space:nowrap}
         .rows{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px}
-        .row{display:flex;flex-direction:column;gap:3px;min-width:0}
+        .row{display:flex;align-items:center;gap:8px;min-width:0}.row ha-icon{--mdc-icon-size:20px;color:var(--primary-color);flex:0 0 auto}.row>div{display:flex;flex-direction:column;gap:3px;min-width:0}
         .label,small{font-size:12px;color:var(--secondary-text-color)}
         .value{font-size:14px;overflow-wrap:anywhere}
-        h3{font-size:13px;font-weight:600;margin:16px 0 7px}
+        h3{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;margin:16px 0 7px}h3 ha-icon{--mdc-icon-size:17px;color:var(--primary-color)}.toggle-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.toggle-control{display:flex;align-items:center;gap:8px;width:100%;padding:10px;border:1px solid var(--divider-color);border-radius:10px;background:var(--ha-card-background,var(--card-background-color));color:var(--primary-text-color);text-align:left;cursor:pointer}.toggle-control>ha-icon{--mdc-icon-size:21px;color:var(--secondary-text-color)}.toggle-control.active{border-color:var(--primary-color);background:var(--secondary-background-color)}.toggle-control.active>ha-icon{color:var(--primary-color)}.toggle-control>span{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}.toggle-control strong{font-size:12px}.toggle-control small{font-size:11px;color:var(--secondary-text-color)}.switch-track{width:28px;height:16px;border-radius:20px;background:var(--disabled-text-color);padding:2px;box-sizing:border-box;flex:0 0 auto}.switch-track i{display:block;width:12px;height:12px;border-radius:50%;background:white;transition:transform .15s}.toggle-control.active .switch-track{background:var(--primary-color)}.toggle-control.active .switch-track i{transform:translateX(12px)}
         .firmware-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--divider-color)}
         .firmware-row>div:first-child{display:flex;flex-direction:column;gap:3px;min-width:0}
         .firmware-row strong{font-size:13px}.firmware-row small{overflow-wrap:anywhere}
@@ -193,9 +198,11 @@ class SmlightMultiCard extends HTMLElement {
         @media(max-width:420px){.rows{grid-template-columns:1fr 1fr}.firmware-row{align-items:flex-start}.actions{flex-direction:column}}
       </style>
       <ha-card>
-        <div class="header"><div><h2>${esc(this._config.title || this._config.name)}</h2><div class="model">${esc(this._config.subtitle || model)}</div></div><span class="chip">${esc(model)}</span></div>
+        <div class="hero">${this._config.show_image!==false && (e.image || this._config.image_url || profile.image) ? `<img class="product-image" src="${esc(e.image || this._config.image_url || profile.image)}" alt="${esc(model)}">` : ""}<div class="heading"><h2>${esc(this._config.title || this._config.name)}</h2><div class="model">${esc(this._config.subtitle || model)}</div><span class="chip">${esc(model)}</span></div></div>
         ${rows ? `<div class="rows">${rows}</div>` : ""}
-        ${firmware ? `<h3>${esc(t.firmware)}</h3>${firmware}` : ""}
+        ${memory ? `<h3><ha-icon icon="mdi:memory"></ha-icon>${esc(t.memory)}</h3><div class="rows">${memory}</div>` : ""}
+        ${toggles ? `<h3><ha-icon icon="mdi:lightbulb-group-outline"></ha-icon>${esc(t.leds)}</h3><div class="toggle-grid">${toggles}</div>` : ""}
+        ${firmware ? `<h3><ha-icon icon="mdi:radio-tower"></ha-icon>${esc(t.radios)}</h3>${firmware}` : ""}
         ${!hasContent ? `<div class="empty">${esc(t.noEntities)}<br>${esc(t.settings)}</div>` : ""}
       </ha-card>`;
     if (html !== this._lastHtml) {
@@ -209,6 +216,7 @@ class SmlightMultiCard extends HTMLElement {
 
   _action(action, entityId, label) {
     if (!entityId || !this._hass) return;
+    if (action === "toggle") { this._hass.callService("switch","toggle",{entity_id:entityId}); return; }
     if (action === "restart" && this._config.confirm_actions) {
       if (!this._pending[entityId]) {
         this._pending[entityId] = true;
