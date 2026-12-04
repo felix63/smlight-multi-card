@@ -3,11 +3,11 @@
  * Supports SLZB-06, SLZB-MR1 and SLZB-Ultima3.
  * Independent community project; see README for attribution and license.
  */
-const VERSION = "0.8.0";
+const VERSION = "0.9.0";
 const MODELS = ["SLZB-06", "SLZB-MR1", "SLZB-Ultima3"];
 const TEXT = {
   en: {
-    connected:"Connected", connection:"Connection", mode:"Mode", channel:"Firmware channel", radio:"Radio", radios:"Radios", temperature:"Temperature",
+    connected:"Connected", connection:"Connection", mode:"Mode", channel:"Firmware channel", irReceiver:"IR receiver", irEmitter:"IR transmitter", radio:"Radio", radios:"Radios", temperature:"Temperature",
     firmware:"Firmware", core:"Core", coreTemperature:"Core temperature", radioModes:"Radio configuration", radio:"Radio", modeCoordinator:"Zigbee Coordinator", modeRouter:"Zigbee Router", modeHub:"Zigbee Hub", modeThread:"Thread Only", modeThreadOtbr:"Thread + OTBR", modeZwave:"Z-Wave", firmwareVersion:"Firmware version", zigbee:"Zigbee", zwave:"Z-Wave", otbr:"OpenThread Border Router", disconnected:"Disconnected",
     update:"Update available", current:"Up to date", installing:"Installing", memory:"RAM usage", ramCapacity:"RAM capacity (kB)", ambilight:"Ambilight", effect:"Effect", leds:"LEDs", night:"LED night mode", on:"On", off:"Off", updateAction:"Update",
     unavailable:"Unavailable", notConfigured:"Not configured", restart:"Restart",
@@ -15,7 +15,7 @@ const TEXT = {
     settings:"Configure entity IDs in the visual editor or card YAML to show additional details."
   },
   nl: {
-    connected:"Verbonden", connection:"Verbinding", mode:"Modus", channel:"Firmwarekanaal", radio:"Radio", radios:"Radios", temperature:"Temperatuur",
+    connected:"Verbonden", connection:"Verbinding", mode:"Modus", channel:"Firmwarekanaal", irReceiver:"IR-ontvanger", irEmitter:"IR-zender", radio:"Radio", radios:"Radios", temperature:"Temperatuur",
     firmware:"Firmware", core:"Core", coreTemperature:"Coretemperatuur", radioModes:"Radio-configuratie", radio:"Radio", modeCoordinator:"Zigbee Coordinator", modeRouter:"Zigbee Router", modeHub:"Zigbee Hub", modeThread:"Thread Only", modeThreadOtbr:"Thread + OTBR", modeZwave:"Z-Wave", firmwareVersion:"Firmwareversie", zigbee:"Zigbee", zwave:"Z-Wave", otbr:"OpenThread Border Router", disconnected:"Niet verbonden",
     update:"Update beschikbaar", current:"Actueel", installing:"Installeren", memory:"RAM-gebruik", ramCapacity:"RAM-capaciteit (kB)", ambilight:"Ambilight", effect:"Effect", leds:"LEDs", night:"LED-nachtmodus", on:"Aan", off:"Uit", updateAction:"Bijwerken",
     unavailable:"Niet beschikbaar", notConfigured:"Niet ingesteld", restart:"Herstarten",
@@ -27,7 +27,7 @@ const RADIO_MODES = ["Zigbee Coordinator","Zigbee Router","Zigbee Hub","Thread O
 const IMAGE_BASE = new URL("./images/", import.meta.url);
 const PROFILES = {
   "SLZB-06": {
-    image:"slzb-06.svg",
+    image:"slzb-06.png",
     ram:"sensor.slzb_06_ram_gebruik", ram_capacity_kb:520, leds:"switch.slzb_06_disable_leds", night:"switch.slzb_06_led_night_mode",
     connection:"binary_sensor.slzb_06_internet", mode:"sensor.slzb_06_connection_mode",
     channel:"sensor.slzb_06_firmware_channel",
@@ -37,7 +37,7 @@ const PROFILES = {
     ]
   },
   "SLZB-MR1": {
-    image:"slzb-mr1.svg",
+    image:"slzb-mr1.png",
     ram:"sensor.slzb_mr1_ram_gebruik", ram_capacity_kb:520, leds:"switch.slzb_mr1_disable_leds", night:"switch.slzb_mr1_led_night_mode",
     connection:"binary_sensor.slzb_mr1_internet", mode:"sensor.slzb_mr1_connection_mode",
     channel:"sensor.slzb_mr1_firmware_channel",
@@ -48,9 +48,9 @@ const PROFILES = {
     ]
   },
   "SLZB-Ultima3": {
-    image:"slzb-ultima3.svg",
-    ram:"sensor.slzb_ultima3_ram_gebruik", ram_capacity_kb:320, ambilight:"light.slzb_ultima3_ambilight", leds:"switch.slzb_ultima3_disable_leds", night:"switch.slzb_ultima3_led_night_mode",
-    connection:"binary_sensor.slzb_ultima3_internet", mode:"sensor.slzb_ultima3_connection_mode",
+    image:"slzb-ultima3.png",
+    ram:"sensor.slzb_ultima3_ram_gebruik", ram_capacity_kb:320, ambilight:"light.slzb_ultima3_ambilight", ir_receiver:"infrared.living_room_slzb_ultima3_infrared_receiver", ir_emitter:"infrared.slzb_ultima3_ir_emitter", leds:"switch.slzb_ultima3_disable_leds", night:"switch.slzb_ultima3_led_night_mode",
+    connection:"binary_sensor.slzb_ultima3_ethernet", mode:"sensor.slzb_ultima3_connection_mode",
     channel:"sensor.slzb_ultima3_firmware_channel",
     core_update:"update.slzb_ultima3_core_firmware", core_restart:"button.slzb_ultima3_core_restart", core_temperature:"sensor.slzb_ultima3_core_chip_temp",
     radios:[
@@ -198,9 +198,23 @@ class SmlightMultiCard extends HTMLElement {
     const effects = Array.isArray(st.attributes?.effect_list) ? st.attributes.effect_list : [];
     const currentEffect = st.attributes?.effect || "";
     const options = effects.map(effect => `<option value="${esc(effect)}" ${effect === currentEffect ? "selected" : ""}>${esc(effect)}</option>`).join("");
-    return `<section class="ambilight-section"><div class="ambilight-heading"><div><ha-icon icon="mdi:led-strip"></ha-icon><strong>${esc(t.ambilight)}</strong><small>${isOn ? esc(t.on) : esc(t.off)}${currentEffect ? " · " + esc(currentEffect) : ""}</small></div><button class="secondary" data-action="ambilight-toggle" data-entity="${esc(entityId)}">${isOn ? esc(t.off) : esc(t.on)}</button></div>${effects.length ? `<label class="effect-picker"><span>${esc(t.effect)}</span><select data-action="ambilight-effect" data-entity="${esc(entityId)}"><option value="">—</option>${options}</select></label>` : ""}</section>`;
+    return `<section class="ambilight-section"><div class="ambilight-heading"><div><ha-icon icon="mdi:led-strip"></ha-icon><strong>${esc(t.ambilight)}</strong></div>${effects.length ? `<label class="effect-picker"><span>${esc(t.effect)}</span><select data-action="ambilight-effect" data-entity="${esc(entityId)}"><option value="">—</option>${options}</select></label>` : ""}<button class="secondary" data-action="ambilight-toggle" data-entity="${esc(entityId)}">${isOn ? esc(t.off) : esc(t.on)}</button></div></section>`;
   }
 
+  _connectionIndicators(modeId, ethernetId, wifiId) {
+    const modeState = String(this._state(modeId)?.state || "").toLowerCase();
+    const ethernet = String(this._state(ethernetId)?.state || "off").toLowerCase() === "on";
+    const wifi = String(this._state(wifiId)?.state || "off").toLowerCase() === "on";
+    const items = [{icon:"network-outline",label:"Ethernet",on:ethernet,selected:["eth","ethernet"].includes(modeState)},{icon:"wifi",label:"Wi-Fi",on:wifi,selected:["wifi","wi-fi","wlan"].includes(modeState)},{icon:"usb",label:"USB",on:true,selected:modeState==="usb"}];
+    return `<div class="connection-indicators" aria-label="Connection status">${items.map(item=>`<div class="connection-indicator ${item.on?"active":"inactive"} ${item.selected?"selected":""}" title="${esc(item.label)}: ${item.on?"On":"Off"}"><ha-icon icon="mdi:${item.icon}"></ha-icon><span>${esc(item.label)}</span></div>`).join("")}</div>`;
+  }
+  _irRow(entityId,label,icon) {
+    const st=this._state(entityId);
+    if(!st || ["unknown","unavailable","none"].includes(String(st.state).toLowerCase())) return "";
+    const date=new Date(String(st.state));
+    const value=Number.isNaN(date.getTime()) ? String(st.state) : date.toLocaleString(langFor(this._hass)==="nl"?"nl-NL":"en-GB",{dateStyle:"short",timeStyle:"short"});
+    return `<div class="row"><ha-icon icon="${icon}"></ha-icon><div><span class="label">${esc(label)}</span><span class="value">${esc(value)}</span></div></div>`;
+  }
   _toggleControl(entityId,label,icon,invert=false) {
     const st=this._state(entityId);
     if(!st || ["unknown","unavailable"].includes(String(st.state).toLowerCase())) return "";
@@ -225,12 +239,9 @@ class SmlightMultiCard extends HTMLElement {
       return {mode:custom.mode || defaults.mode,update:custom.update || defaults.update,version:custom.version || defaults.version,restart:custom.restart || defaults.restart,temperature:custom.temperature || defaults.temperature,sensor:custom.sensor || defaults.sensor};
     }).filter(radio => radio.mode && RADIO_MODES.includes(radio.mode));
     const model = MODELS.includes(this._config.model) ? this._config.model : (this._config.model === "auto" ? "SMLIGHT coordinator" : this._config.model);
-    const rows = [
-      this._entityRow(t.connection, connection, "connection"),
-      this._entityRow(t.mode, mode),
-      this._entityRow(t.channel, channel),
-      this._config.show_radio ? (profile.radios || []).map((radio,index) => this._entityRow(radio.mode, radio.sensor)).join("") : ""
-    ].join("");
+    const rows = [this._entityRow(t.channel, channel)].join("");
+    const connectionIndicators = this._config.show_radio ? this._connectionIndicators(mode, "binary_sensor.slzb_ultima3_ethernet", "binary_sensor.slzb_ultima3_internet") : "";
+    const infrared = [this._irRow(e.ir_receiver,t.irReceiver,"mdi:remote"),this._irRow(e.ir_emitter,t.irEmitter,"mdi:remote-tv")].join("");
     const firmware = this._config.show_firmware ? [
       this._firmwareRow(t.core,e.core_update,e.core_restart,t,coreTemperature,true),
       ...radioConfigs.map((radio,index) => this._radioSection(radio,index,t))
@@ -239,7 +250,7 @@ class SmlightMultiCard extends HTMLElement {
     const ambilightId = this._config.entities?.ambilight || e.ambilight;
     const ambilight = this._config.show_ambilight === false ? "" : this._ambilightSection(ambilightId,t);
     const toggles = [this._toggleControl(e.leds,t.leds,"led-on",true),this._toggleControl(e.night,t.night,"weather-night",false)].join("");
-    const hasContent = rows || firmware || memory || toggles || ambilight;
+    const hasContent = rows || connectionIndicators || infrared || firmware || memory || toggles || ambilight;
     const html = `
       <style>
         :host{display:block;color:var(--primary-text-color)}
@@ -248,11 +259,11 @@ class SmlightMultiCard extends HTMLElement {
         h2{font-size:18px;font-weight:600;line-height:1.3;margin:0}
         .model{font-size:12px;color:var(--secondary-text-color);margin-top:3px}
         .chip{font-size:11px;padding:4px 8px;border-radius:20px;background:var(--secondary-background-color);white-space:nowrap}
-        .rows{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px}
+        .rows{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px}.connection-indicators{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}.connection-indicator{display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:8px;background:var(--secondary-background-color);color:var(--secondary-text-color);font-size:12px;opacity:.55}.connection-indicator ha-icon{--mdc-icon-size:19px}.connection-indicator.active{opacity:1;color:var(--primary-color)}.connection-indicator.selected{outline:1px solid var(--primary-color)}.infrared-row{display:flex;gap:18px;flex-wrap:wrap;padding:6px 0}
         .row{display:flex;align-items:center;gap:8px;min-width:0}.row ha-icon{--mdc-icon-size:20px;color:var(--primary-color);flex:0 0 auto}.row>div{display:flex;flex-direction:column;gap:3px;min-width:0}
         .label,small{font-size:12px;color:var(--secondary-text-color)}
         .value{font-size:14px;overflow-wrap:anywhere}
-        .ram-section{padding:10px 0 12px;border-top:1px solid var(--divider-color)}.ram-heading{display:flex;align-items:center;justify-content:space-between;font-size:13px;margin-bottom:8px}.ram-heading span{display:flex;align-items:center;gap:7px}.ram-heading ha-icon{--mdc-icon-size:18px;color:var(--primary-color)}.ram-heading strong{font-size:13px}.ram-track{height:9px;border-radius:20px;background:var(--divider-color);overflow:hidden}.ram-fill{height:100%;border-radius:20px;background:var(--primary-color);transition:width .2s}.ram-caption{font-size:11px;color:var(--secondary-text-color);margin-top:5px}.ambilight-section{border-top:1px solid var(--divider-color);padding:11px 0}.ambilight-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}.ambilight-heading>div{display:flex;align-items:center;gap:8px;min-width:0}.ambilight-heading ha-icon{--mdc-icon-size:19px;color:var(--primary-color)}.ambilight-heading strong{font-size:13px}.ambilight-heading small{font-size:11px;color:var(--secondary-text-color)}.effect-picker{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:9px;font-size:12px;color:var(--secondary-text-color)}.effect-picker select{max-width:65%;min-width:120px;padding:6px 8px;border:1px solid var(--divider-color);border-radius:7px;background:var(--card-background-color);color:var(--primary-text-color);font:inherit}
+        .ram-section{padding:10px 0 12px;border-top:0}.ram-heading{display:flex;align-items:center;justify-content:space-between;font-size:13px;margin-bottom:8px}.ram-heading span{display:flex;align-items:center;gap:7px}.ram-heading ha-icon{--mdc-icon-size:18px;color:var(--primary-color)}.ram-heading strong{font-size:13px}.ram-track{height:9px;border-radius:20px;background:var(--divider-color);overflow:hidden}.ram-fill{height:100%;border-radius:20px;background:var(--primary-color);transition:width .2s}.ram-caption{font-size:11px;color:var(--secondary-text-color);margin-top:5px}.ambilight-section{border-top:0;padding:11px 0}.ambilight-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}.ambilight-heading>div{display:flex;align-items:center;gap:8px;min-width:0}.ambilight-heading ha-icon{--mdc-icon-size:19px;color:var(--primary-color)}.ambilight-heading strong{font-size:13px}.ambilight-heading small{font-size:11px;color:var(--secondary-text-color)}.effect-picker{display:flex;align-items:center;gap:6px;margin:0 0 0 auto;font-size:12px;color:var(--secondary-text-color);min-width:0}.effect-picker span{display:none}.effect-picker select{max-width:140px;min-width:90px;padding:6px 8px;border:1px solid var(--divider-color);border-radius:7px;background:var(--card-background-color);color:var(--primary-text-color);font:inherit}
         .firmware-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;padding:11px 0;border-top:1px solid var(--divider-color)}.section-title{display:flex;align-items:center;gap:8px;min-width:0}.section-title strong{font-size:13px}.details{display:flex;flex-wrap:wrap;gap:6px 12px;grid-column:1/-1}.detail{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--secondary-text-color)}.detail ha-icon{--mdc-icon-size:15px}.firmware-card .actions{grid-column:2;grid-row:1;align-self:center}h3{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;margin:16px 0 7px}h3 ha-icon{--mdc-icon-size:17px;color:var(--primary-color)}.toggle-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.toggle-control{display:flex;align-items:center;gap:8px;width:100%;padding:10px;border:1px solid var(--divider-color);border-radius:10px;background:var(--ha-card-background,var(--card-background-color));color:var(--primary-text-color);text-align:left;cursor:pointer}.toggle-control>ha-icon{--mdc-icon-size:21px;color:var(--secondary-text-color)}.toggle-control.active{border-color:var(--primary-color);background:var(--secondary-background-color)}.toggle-control.active>ha-icon{color:var(--primary-color)}.toggle-control>span{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}.toggle-control strong{font-size:12px}.toggle-control small{font-size:11px;color:var(--secondary-text-color)}.switch-track{width:28px;height:16px;border-radius:20px;background:var(--disabled-text-color);padding:2px;box-sizing:border-box;flex:0 0 auto}.switch-track i{display:block;width:12px;height:12px;border-radius:50%;background:white;transition:transform .15s}.toggle-control.active .switch-track{background:var(--primary-color)}.toggle-control.active .switch-track i{transform:translateX(12px)}
         .firmware-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--divider-color)}
         .firmware-row .radio-copy{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}.radio-symbol{--mdc-icon-size:20px;color:var(--primary-color);flex:0 0 auto}
@@ -264,8 +275,10 @@ class SmlightMultiCard extends HTMLElement {
         @media(max-width:420px){.rows{grid-template-columns:1fr 1fr}.firmware-row{align-items:flex-start}.actions{flex-direction:column}}
       </style>
       <ha-card>
-        <div class="hero">${this._config.show_image!==false && (this._config.image_url || profile.image) ? `<img class="product-image" src="${esc(this._config.image_url || new URL(profile.image, IMAGE_BASE).href)}" alt="${esc(model)}">` : ""}<div class="heading"><h2>${esc(this._config.title || this._config.name)}</h2><div class="model">${esc(this._config.subtitle || model)}</div><span class="chip">${esc(model)}</span></div></div>
+        <div class="hero">${this._config.show_image!==false && (this._config.image_url || profile.image) ? `<img class="product-image" src="${esc(this._config.image_url || new URL(profile.image, IMAGE_BASE).href)}" alt="${esc(model)}">` : ""}<div class="heading"><h2>${esc(this._config.title || this._config.name)}</h2><span class="chip">${esc(model)}</span></div></div>
         ${rows ? `<div class="rows">${rows}</div>` : ""}
+        ${connectionIndicators}
+        ${infrared ? `<div class="infrared-row">${infrared}</div>` : ""}
         ${memory}
         ${ambilight}
         ${toggles ? `<h3><ha-icon icon="mdi:lightbulb-group-outline"></ha-icon>${esc(t.leds)}</h3><div class="toggle-grid">${toggles}</div>` : ""}
@@ -346,14 +359,11 @@ class SmlightMultiCardEditor extends HTMLElement {
   _schema() {
     const fields=[
       {name:"title",label:"Card title",selector:{text:{}}},
-      {name:"subtitle",label:"Subtitle",selector:{text:{}}},
       {name:"model",label:"Device model",selector:{select:{mode:"dropdown",options:[
         {label:"Automatic",value:"auto"},{label:"SLZB-06",value:"SLZB-06"},
         {label:"SLZB-MR1",value:"SLZB-MR1"},{label:"SLZB-Ultima3",value:"SLZB-Ultima3"}
       ]}}},
-      {name:"show_image",label:"Show product image",selector:{boolean:{}}},
-      {name:"show_firmware",label:"Show firmware section",selector:{boolean:{}}},
-      {name:"show_radio",label:"Show radio information",selector:{boolean:{}}},
+      {type:"expandable",name:"display_options",title:"Display options",icon:"mdi:eye-settings",flatten:true,schema:[{name:"show_image",label:"Device image",selector:{boolean:{}}},{name:"show_firmware",label:"Firmware details",selector:{boolean:{}}},{name:"show_radio",label:"Connection status icons",selector:{boolean:{}}}]},
       {name:"confirm_actions",label:"Confirm restart actions",selector:{boolean:{}}},
       ...["connection","mode","channel","core_temperature","ram","leds","night","core_update","core_restart"].map(name=>({
         name,label:name.replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase()),selector:{entity:{}}
@@ -378,7 +388,6 @@ class SmlightMultiCardEditor extends HTMLElement {
     form.hass=this._hass;
     form.data={
       title:this._config.title ?? this._config.name ?? "SMLIGHT",
-      subtitle:this._config.subtitle ?? "",
       model:this._config.model ?? "auto",
       show_image:this._config.show_image !== false,
       show_firmware:this._config.show_firmware !== false,
