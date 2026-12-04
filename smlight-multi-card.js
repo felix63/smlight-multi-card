@@ -15,7 +15,7 @@ const TEXT = {
     settings:"Configure entity IDs in the card YAML to show additional details."
   },
   nl: {
-    connected:"Verbonden", connection:"Verbinding", mode:"Modus", channel:"Firmwarekanaal", radio:"Radio",
+    connected:"Verbonden", connection:"Verbinding", mode:"Modus", channel:"Firmwarekanaal", radio:"Radio", radios:"Radios",
     firmware:"Firmware", core:"Core", zigbee:"Zigbee", zwave:"Z-Wave", otbr:"OpenThread Border Router", disconnected:"Niet verbonden",
     update:"Update beschikbaar", current:"Actueel", installing:"Installeren", memory:"RAM-gebruik", leds:"LEDs", night:"LED-nachtmodus", on:"Aan", off:"Uit", updateAction:"Bijwerken",
     unavailable:"Niet beschikbaar", notConfigured:"Niet ingesteld", restart:"Herstarten",
@@ -137,7 +137,8 @@ class SmlightMultiCard extends HTMLElement {
       ? `<button data-action="update" data-entity="${esc(updateId)}">${esc(t.update)}</button>` : "";
     const restartButton = restartId && this._state(restartId)
       ? `<button class="secondary" data-action="restart" data-entity="${esc(restartId)}" data-label="${esc(label)}">${esc(t.restart)}</button>` : "";
-    return `<div class="firmware-row"><div><strong>${esc(label)}</strong><small>${esc(status + version)}</small></div><div class="actions">${updateButton}${restartButton}</div></div>`;
+    const icon = label===t.core ? "cpu-64-bit" : label===t.otbr ? "access-point-network" : label===t.zigbee ? "zigbee" : "access-point";
+    return `<div class="firmware-row"><ha-icon class="radio-symbol" icon="mdi:${icon}"></ha-icon><div class="radio-copy"><strong>${esc(label)}</strong><small>${esc(status + version)}</small></div><div class="actions">${updateButton}${restartButton}</div></div>`;
   }
 
   _toggleControl(entityId,label,icon,invert=false) {
@@ -189,7 +190,7 @@ class SmlightMultiCard extends HTMLElement {
         .value{font-size:14px;overflow-wrap:anywhere}
         h3{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;margin:16px 0 7px}h3 ha-icon{--mdc-icon-size:17px;color:var(--primary-color)}.toggle-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.toggle-control{display:flex;align-items:center;gap:8px;width:100%;padding:10px;border:1px solid var(--divider-color);border-radius:10px;background:var(--ha-card-background,var(--card-background-color));color:var(--primary-text-color);text-align:left;cursor:pointer}.toggle-control>ha-icon{--mdc-icon-size:21px;color:var(--secondary-text-color)}.toggle-control.active{border-color:var(--primary-color);background:var(--secondary-background-color)}.toggle-control.active>ha-icon{color:var(--primary-color)}.toggle-control>span{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}.toggle-control strong{font-size:12px}.toggle-control small{font-size:11px;color:var(--secondary-text-color)}.switch-track{width:28px;height:16px;border-radius:20px;background:var(--disabled-text-color);padding:2px;box-sizing:border-box;flex:0 0 auto}.switch-track i{display:block;width:12px;height:12px;border-radius:50%;background:white;transition:transform .15s}.toggle-control.active .switch-track{background:var(--primary-color)}.toggle-control.active .switch-track i{transform:translateX(12px)}
         .firmware-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--divider-color)}
-        .firmware-row>div:first-child{display:flex;flex-direction:column;gap:3px;min-width:0}
+        .firmware-row .radio-copy{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}.radio-symbol{--mdc-icon-size:20px;color:var(--primary-color);flex:0 0 auto}
         .firmware-row strong{font-size:13px}.firmware-row small{overflow-wrap:anywhere}
         .actions{display:flex;gap:6px;flex-shrink:0}
         button{border:0;border-radius:8px;padding:7px 10px;background:var(--primary-color);color:var(--text-primary-color);font:inherit;font-size:12px;cursor:pointer}
