@@ -3,13 +3,13 @@
  * Supports SLZB-06, SLZB-MR1 and SLZB-Ultima3.
  * Independent community project; see README for attribution and license.
  */
-const VERSION = "0.2.0";
+const VERSION = "0.3.0";
 const MODELS = ["SLZB-06", "SLZB-MR1", "SLZB-Ultima3"];
 const TEXT = {
   en: {
     connected:"Connected", connection:"Connection", mode:"Mode", channel:"Firmware channel", radio:"Radio",
     firmware:"Firmware", core:"Core", zigbee:"Zigbee", zwave:"Z-Wave", otbr:"OpenThread Border Router", disconnected:"Disconnected",
-    update:"Update available", current:"Up to date", installing:"Installing",
+    update:"Update available", current:"Up to date", installing:"Installing", memory:"RAM usage", leds:"LEDs", night:"LED night mode", on:"On", off:"Off", updateAction:"Update",
     unavailable:"Unavailable", notConfigured:"Not configured", restart:"Restart",
     confirm:"Tap again to confirm", sent:"Command sent", noEntities:"No matching entities found",
     settings:"Configure entity IDs in the card YAML to show additional details."
@@ -17,7 +17,7 @@ const TEXT = {
   nl: {
     connected:"Verbonden", connection:"Verbinding", mode:"Modus", channel:"Firmwarekanaal", radio:"Radio",
     firmware:"Firmware", core:"Core", zigbee:"Zigbee", zwave:"Z-Wave", otbr:"OpenThread Border Router", disconnected:"Niet verbonden",
-    update:"Update beschikbaar", current:"Actueel", installing:"Installeren",
+    update:"Update beschikbaar", current:"Actueel", installing:"Installeren", memory:"RAM-gebruik", leds:"LEDs", night:"LED-nachtmodus", on:"Aan", off:"Uit", updateAction:"Bijwerken",
     unavailable:"Niet beschikbaar", notConfigured:"Niet ingesteld", restart:"Herstarten",
     confirm:"Tik nogmaals om te bevestigen", sent:"Opdracht verzonden", noEntities:"Geen passende entiteiten gevonden",
     settings:"Configureer entiteit-ID's in de YAML van de kaart voor extra informatie."
@@ -25,12 +25,16 @@ const TEXT = {
 };
 const PROFILES = {
   "SLZB-06": {
+    image:"https://www.domoticalia.es/8334-thickbox_default/smlight-slzb-06-adaptador-zigbee-ethernet-poe-usb-lan-wifi-CC2652P.jpg",
+    ram:"sensor.slzb_06_ram_gebruik", leds:"switch.slzb_06_disable_leds", night:"switch.slzb_06_led_night_mode",
     connection:"binary_sensor.slzb_06_internet", mode:"sensor.slzb_06_connection_mode",
     channel:"sensor.slzb_06_firmware_channel", radios:[["Zigbee","sensor.slzb_06_zigbee_type"]],
     core_update:"update.slzb_06_core_firmware", core_restart:"button.slzb_06_core_restart",
     zigbee_update:"update.slzb_06_zigbee_firmware", zigbee_restart:"button.slzb_06_zigbee_opnieuw_opstarten"
   },
   "SLZB-MR1": {
+    image:"https://mediarath.de/cdn/shop/files/500010547-1-www-mediarath-de-smarthome-shop-smlight-slzb-mr1-zigbee-thread-multiradio-cc2652p7-efr32mg21-lan-poe-usb-wi-fi-2jpg-103168.jpg?v=1763023167",
+    ram:"sensor.slzb_mr1_ram_gebruik", leds:"switch.slzb_mr1_disable_leds", night:"switch.slzb_mr1_led_night_mode",
     connection:"binary_sensor.slzb_mr1_internet", mode:"sensor.slzb_mr1_connection_mode",
     channel:"sensor.slzb_mr1_firmware_channel",
     radios:[["Zigbee router","sensor.slzb_mr1_zigbee_type"],["Zigbee coordinator","sensor.slzb_mr1_zigbee_type_2"]],
@@ -38,6 +42,8 @@ const PROFILES = {
     zigbee_update:"update.slzb_mr1_zigbee_firmware_2", zigbee_restart:"button.slzb_mr1_zigbee_opnieuw_opstarten"
   },
   "SLZB-Ultima3": {
+    image:"https://www.swiss-domotique.ch/14314-large_default/smlight-slzb-ultima-3-multi-radio-zigbee-thread-wlan-ethernet-adapter.jpg",
+    ram:"sensor.slzb_ultima3_ram_gebruik", leds:"switch.slzb_ultima3_disable_leds", night:"switch.slzb_ultima3_led_night_mode",
     connection:"binary_sensor.slzb_ultima3_internet", mode:"sensor.slzb_ultima3_connection_mode",
     channel:"sensor.slzb_ultima3_firmware_channel",
     radios:[["Zigbee coordinator","sensor.slzb_ultima3_zigbee_type_2"]],
