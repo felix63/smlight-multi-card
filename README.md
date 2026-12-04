@@ -82,9 +82,9 @@ All entity IDs in the example are placeholders. Check the actual IDs under **Set
 
 The defaults below are based on entities found in one Home Assistant installation. They are starting profiles, not universal IDs guaranteed by every integration version.
 
-- **SLZB-06:** core and Zigbee firmware, LED controls, RAM, core restart and Zigbee restart.
-- **SLZB-MR1:** core and active Zigbee firmware, separate router/coordinator radio-type sensors, LED controls and RAM.
-- **SLZB-Ultima3:** core, OTBR and Zigbee firmware; separate core, OTBR, Zigbee and Z-Wave restart actions; LED controls. The RAM sensor is included but hidden while its state is unknown.
+- **SLZB-06:** core and Zigbee firmware, core/Zigbee chip temperatures, LED controls, RAM and restart actions.
+- **SLZB-MR1:** core and active Zigbee firmware, separate router/coordinator radio-type and chip-temperature sensors, LED controls and RAM.
+- **SLZB-Ultima3:** core, OTBR and Zigbee firmware; core and radio chip temperatures; separate core, OTBR, Zigbee and Z-Wave restart actions; LED controls. The RAM sensor is included but hidden while its state is unknown.
 
 ### LED controls
 
