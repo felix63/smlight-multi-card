@@ -3,7 +3,7 @@
  * Supports SLZB-06, SLZB-MR1 and SLZB-Ultima3.
  * Independent community project; see README for attribution and license.
  */
-const VERSION = "0.5.0";
+const VERSION = "0.6.0";
 const MODELS = ["SLZB-06", "SLZB-MR1", "SLZB-Ultima3"];
 const TEXT = {
   en: {
@@ -24,9 +24,10 @@ const TEXT = {
   }
 };
 const RADIO_MODES = ["Zigbee Coordinator","Zigbee Router","Zigbee Hub","Thread Only","Thread + OTBR","Z-Wave"];
+const IMAGE_BASE = new URL("./images/", import.meta.url);
 const PROFILES = {
   "SLZB-06": {
-    image:"https://www.domoticalia.es/8334-thickbox_default/smlight-slzb-06-adaptador-zigbee-ethernet-poe-usb-lan-wifi-CC2652P.jpg",
+    image:"slzb-06.svg",
     ram:"sensor.slzb_06_ram_gebruik", leds:"switch.slzb_06_disable_leds", night:"switch.slzb_06_led_night_mode",
     connection:"binary_sensor.slzb_06_internet", mode:"sensor.slzb_06_connection_mode",
     channel:"sensor.slzb_06_firmware_channel",
@@ -36,7 +37,7 @@ const PROFILES = {
     ]
   },
   "SLZB-MR1": {
-    image:"https://mediarath.de/cdn/shop/files/500010547-1-www-mediarath-de-smarthome-shop-smlight-slzb-mr1-zigbee-thread-multiradio-cc2652p7-efr32mg21-lan-poe-usb-wi-fi-2jpg-103168.jpg?v=1763023167",
+    image:"slzb-mr1.svg",
     ram:"sensor.slzb_mr1_ram_gebruik", leds:"switch.slzb_mr1_disable_leds", night:"switch.slzb_mr1_led_night_mode",
     connection:"binary_sensor.slzb_mr1_internet", mode:"sensor.slzb_mr1_connection_mode",
     channel:"sensor.slzb_mr1_firmware_channel",
@@ -47,7 +48,7 @@ const PROFILES = {
     ]
   },
   "SLZB-Ultima3": {
-    image:"https://www.swiss-domotique.ch/14314-large_default/smlight-slzb-ultima-3-multi-radio-zigbee-thread-wlan-ethernet-adapter.jpg",
+    image:"slzb-ultima3.svg",
     ram:"sensor.slzb_ultima3_ram_gebruik", leds:"switch.slzb_ultima3_disable_leds", night:"switch.slzb_ultima3_led_night_mode",
     connection:"binary_sensor.slzb_ultima3_internet", mode:"sensor.slzb_ultima3_connection_mode",
     channel:"sensor.slzb_ultima3_firmware_channel",
@@ -153,7 +154,7 @@ class SmlightMultiCard extends HTMLElement {
     const externalVersion = versionEntity && !["unknown","unavailable","none"].includes(String(versionEntity.state).toLowerCase()) ? versionEntity.state : "";
     const versionHtml = version || externalVersion || !isCore ? `<span class="detail"><ha-icon icon="mdi:tag-outline"></ha-icon>${esc(version || externalVersion || t.unavailable)}</span>` : "";
     const statusHtml = st || !isCore ? `<span class="detail"><ha-icon icon="mdi:progress-check"></ha-icon>${esc(st ? status : t.unavailable)}</span>` : "";
-    const icon = isCore ? "cpu-64-bit" : label.includes("Thread") ? "access-point-network" : label.includes("Z-Wave") ? "waves" : "zigbee";
+    const icon = isCore ? "chip" : label === "Z-Wave" ? "z-wave" : label.startsWith("Thread") ? "matter" : "zigbee";
     return `<section class="firmware-card ${isCore?"core-card":"radio-card"}"><div class="section-title"><ha-icon class="radio-symbol" icon="mdi:${icon}"></ha-icon><strong>${esc(label)}</strong></div><div class="details">${statusHtml}${versionHtml}${tempHtml}</div><div class="actions">${updateButton}${restartButton}</div></section>`;
   }
 
@@ -169,7 +170,7 @@ class SmlightMultiCard extends HTMLElement {
     if (isZwave) {
       const restartButton = restart && this._state(restart)
         ? `<button class="secondary" data-action="restart" data-entity="${esc(restart)}" data-label="${esc(label)}">${esc(t.restart)}</button>` : "";
-      return `<section class="firmware-card radio-card"><div class="section-title"><ha-icon class="radio-symbol" icon="mdi:waves"></ha-icon><strong>${esc(label)}</strong></div><div class="actions">${restartButton}</div></section>`;
+      return `<section class="firmware-card radio-card"><div class="section-title"><ha-icon class="radio-symbol" icon="mdi:z-wave"></ha-icon><strong>${esc(label)}</strong></div><div class="actions">${restartButton}</div></section>`;
     }
     return this._firmwareRow(label,update,restart,t,temperature,false,version);
   }
@@ -234,7 +235,7 @@ class SmlightMultiCard extends HTMLElement {
         @media(max-width:420px){.rows{grid-template-columns:1fr 1fr}.firmware-row{align-items:flex-start}.actions{flex-direction:column}}
       </style>
       <ha-card>
-        <div class="hero">${this._config.show_image!==false && (e.image || this._config.image_url || profile.image) ? `<img class="product-image" src="${esc(e.image || this._config.image_url || profile.image)}" alt="${esc(model)}">` : ""}<div class="heading"><h2>${esc(this._config.title || this._config.name)}</h2><div class="model">${esc(this._config.subtitle || model)}</div><span class="chip">${esc(model)}</span></div></div>
+        <div class="hero">${this._config.show_image!==false && (this._config.image_url || profile.image) ? `<img class="product-image" src="${esc(this._config.image_url || new URL(profile.image, IMAGE_BASE).href)}" alt="${esc(model)}">` : ""}<div class="heading"><h2>${esc(this._config.title || this._config.name)}</h2><div class="model">${esc(this._config.subtitle || model)}</div><span class="chip">${esc(model)}</span></div></div>
         ${rows ? `<div class="rows">${rows}</div>` : ""}
         ${memory ? `<h3><ha-icon icon="mdi:memory"></ha-icon>${esc(t.memory)}</h3><div class="rows">${memory}</div>` : ""}
         ${toggles ? `<h3><ha-icon icon="mdi:lightbulb-group-outline"></ha-icon>${esc(t.leds)}</h3><div class="toggle-grid">${toggles}</div>` : ""}
@@ -357,7 +358,7 @@ class SmlightMultiCardEditor extends HTMLElement {
       const base={...value};
       entityKeys.forEach(key=>delete base[key]);
       for(let i=1;i<=3;i++) for(const key of ["mode","update","version","restart","temperature"]) delete base[`radio${i}_${key}`];
-      const config={...base,entities,radios};
+      const config={...base,type:this._config.type || "custom:smlight-multi-card",entities,radios};
       this._config=config;
       this.dispatchEvent(new CustomEvent("config-changed",{detail:{config},bubbles:true,composed:true}));
     });;
