@@ -4,7 +4,7 @@ A configurable Lovelace card for SMLIGHT coordinators in Home Assistant.
 
 **Supported device families:** SLZB-06, SLZB-MR1 and SLZB-Ultima3  
 **Languages:** English and Dutch (automatically selected from Home Assistant)  
-**Status:** tested release candidate (0.11.1)
+**Status:** tested release candidate (0.11.2)
 
 | SLZB-06 | SLZB-MR1 | SLZB-Ultima3 |
 |---|---|---|
@@ -119,7 +119,7 @@ The integration exposes the LED control as a `disable_leds` switch. The card int
 
 ### Images
 
-The repository bundles PNG illustrations for the SLZB-06, SLZB-MR1 and SLZB-Ultima3 in `images/`. They are loaded relative to the card JavaScript module, so they work with both HACS and manual installation without an external image host. You can hide the illustration with `show_image: false` or override it with `image_url:`.
+The repository bundles PNG illustrations for the SLZB-06, SLZB-MR1 and SLZB-Ultima3 in `images/`. They are embedded in the JavaScript module as local PNG data, so HACS installs the complete card without needing separate image files or an external image host. You can hide the illustration with `show_image: false` or override it with `image_url:`.
 
 ## Development
 
