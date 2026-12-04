@@ -4,7 +4,7 @@ A configurable Lovelace card for SMLIGHT coordinators in Home Assistant.
 
 **Supported device families:** SLZB-06, SLZB-MR1 and SLZB-Ultima3  
 **Languages:** English and Dutch (automatically selected from Home Assistant)  
-**Status:** early development (0.11.0; area, elapsed uptime and editor refinements)
+**Status:** early development (0.11.1; area, elapsed uptime and editor refinements)
 
 This is an independent community project and is not affiliated with SMLIGHT or Home Assistant. SMLIGHT and product names are trademarks of their respective owners.
 
