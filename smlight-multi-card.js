@@ -40,7 +40,7 @@ const PROFILES = {
   "SLZB-MR1": {
     image:"slzb-mr1.png",
     connection:"binary_sensor.slzb_mr1_ethernet", mode:"sensor.slzb_mr1_connection_mode",
-    channel:"sensor.slzb_mr1_firmware_channel", core_temperature:"sensor.slzb_ultima3_core_chip_temp",
+    channel:"sensor.slzb_mr1_firmware_channel", core_temperature:"sensor.slzb_mr1_core_chip_temp",
     ram:"sensor.slzb_mr1_ram_gebruik", ram_capacity_kb:520, leds:"switch.slzb_mr1_disable_leds", night:"switch.slzb_mr1_led_night_mode",
     core_update:"update.slzb_mr1_core_firmware", core_restart:"button.slzb_mr1_core_restart",
     zigbee_update:"update.slzb_mr1_zigbee_firmware", zigbee_restart:"button.slzb_mr1_zigbee_restart", zwave_restart:"button.slzb_mr1_zwave_restart",
