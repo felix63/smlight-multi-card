@@ -4,7 +4,7 @@ A configurable Lovelace card for SMLIGHT coordinators in Home Assistant.
 
 **Supported device families:** SLZB-06, SLZB-MR1 and SLZB-Ultima3  
 **Languages:** English and Dutch (automatically selected from Home Assistant)  
-**Status:** early development (0.3.0; visual and control update, not yet tested on the dashboard)
+**Status:** early development (0.4.0; visual editor and temperature support)
 
 This is an independent community project and is not affiliated with SMLIGHT or Home Assistant. SMLIGHT and product names are trademarks of their respective owners.
 
@@ -12,9 +12,10 @@ This is an independent community project and is not affiliated with SMLIGHT or H
 
 - Model-specific product image and responsive product header
 - Icon-based connection, mode, firmware channel and radio information
-- Separate **Radios** section with firmware status, update and restart actions
+- Separate **Firmware** section with firmware status, update and restart actions
 - LED on/off and LED night-mode controls
-- RAM usage display when the sensor reports a numeric value
+- RAM usage and device temperature when the corresponding sensors report valid values
+- Home Assistant visual editor for model, display options and entity overrides
 - English and Dutch interface
 - Model-specific entity profiles with optional YAML overrides
 - Home Assistant theme variables and responsive layout
@@ -28,7 +29,7 @@ The card does not communicate with the coordinator directly. It displays and con
 1. Copy `smlight-multi-card.js` to `/config/www/smlight-multi-card.js`.
 2. In Home Assistant, open **Settings → Dashboards → Resources**.
 3. Add `/local/smlight-multi-card.js` as a JavaScript module.
-4. Add a **Manual** card to a dashboard and use the YAML below.
+4. Add a **Manual** card to a dashboard and use the visual editor or the YAML below.
 
 ### HACS
 
@@ -45,13 +46,14 @@ model: SLZB-06 # SLZB-06, SLZB-MR1, SLZB-Ultima3 or auto
 subtitle: SMLIGHT coordinator
 confirm_actions: true
 show_image: true
-show_firmware: true # controls the Radios section
+show_firmware: true # controls the Firmware section
 show_radio: true    # shows the radio mode/type sensor
 # image_url: https://example.com/my-device-image.png
 entities:
   connection: binary_sensor.your_slzb_connection
   mode: sensor.your_slzb_connection_mode
   channel: sensor.your_slzb_firmware_channel
+  temperature: sensor.your_slzb_temperature
   ram: sensor.your_slzb_ram_usage
   leds: switch.your_slzb_disable_leds
   night: switch.your_slzb_led_night_mode
@@ -61,7 +63,7 @@ entities:
   zigbee_restart: button.your_slzb_zigbee_restart
 ```
 
-All entity IDs in the example are placeholders. Check the actual IDs under **Settings → Devices & services → Entities**. A row is hidden when its entity is missing, unavailable or unknown. The Ultima3 RAM entity in the installation used to develop this profile currently reports `unknown`, so its RAM value is omitted until Home Assistant provides a valid reading.
+All entity IDs in the example are placeholders. Check the actual IDs under **Settings → Devices & services → Entities**. A row is hidden when its entity is missing, unavailable or unknown. Temperature is discovered automatically from a temperature-related entity belonging to the selected model; set `entities.temperature` to override it. The Ultima3 RAM entity in the installation used to develop this profile currently reports `unknown`, so its RAM value is omitted until Home Assistant provides a valid reading.
 
 ## Model-specific defaults
 
@@ -84,7 +86,7 @@ Each model profile uses a product photo hosted by an external product-informatio
 The card is a standalone JavaScript module and requires no build step.
 
 - Main file: `smlight-multi-card.js`
-- Version: `0.3.0`
+- Version: `0.4.0`
 - License: GNU Affero General Public License v3.0 only (AGPL-3.0-only); see [LICENSE](LICENSE).
 
 This project was developed with reference to the feature set and configuration approach of [BeGiBue/home-assistant-slzb-card](https://github.com/BeGiBue/home-assistant-slzb-card), which targets the SLZB-MRW10U. This repository is a separate implementation intended to support the SLZB-06, SLZB-MR1 and SLZB-Ultima3. The upstream project is also licensed under AGPL-3.0-only.
