@@ -7,7 +7,7 @@ const VERSION = "0.3.0";
 const MODELS = ["SLZB-06", "SLZB-MR1", "SLZB-Ultima3"];
 const TEXT = {
   en: {
-    connected:"Connected", connection:"Connection", mode:"Mode", channel:"Firmware channel", radio:"Radio",
+    connected:"Connected", connection:"Connection", mode:"Mode", channel:"Firmware channel", radio:"Radio", radios:"Radios",
     firmware:"Firmware", core:"Core", zigbee:"Zigbee", zwave:"Z-Wave", otbr:"OpenThread Border Router", disconnected:"Disconnected",
     update:"Update available", current:"Up to date", installing:"Installing", memory:"RAM usage", leds:"LEDs", night:"LED night mode", on:"On", off:"Off", updateAction:"Update",
     unavailable:"Unavailable", notConfigured:"Not configured", restart:"Restart",
@@ -15,7 +15,7 @@ const TEXT = {
     settings:"Configure entity IDs in the card YAML to show additional details."
   },
   nl: {
-    connected:"Verbonden", connection:"Verbinding", mode:"Modus", channel:"Firmwarekanaal", radio:"Radio", radios:"Radios", radios:"Radios",
+    connected:"Verbonden", connection:"Verbinding", mode:"Modus", channel:"Firmwarekanaal", radio:"Radio", radios:"Radios",
     firmware:"Firmware", core:"Core", zigbee:"Zigbee", zwave:"Z-Wave", otbr:"OpenThread Border Router", disconnected:"Niet verbonden",
     update:"Update beschikbaar", current:"Actueel", installing:"Installeren", memory:"RAM-gebruik", leds:"LEDs", night:"LED-nachtmodus", on:"Aan", off:"Uit", updateAction:"Bijwerken",
     unavailable:"Niet beschikbaar", notConfigured:"Niet ingesteld", restart:"Herstarten",
