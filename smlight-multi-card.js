@@ -206,7 +206,8 @@ class SmlightMultiCard extends HTMLElement {
     const ethernet = String(this._state(ethernetId)?.state || "off").toLowerCase() === "on";
     const wifi = String(this._state(wifiId)?.state || "off").toLowerCase() === "on";
     const items = [{icon:"network-outline",label:"Ethernet",on:ethernet,selected:["eth","ethernet"].includes(modeState)},{icon:"wifi",label:"Wi-Fi",on:wifi,selected:["wifi","wi-fi","wlan"].includes(modeState)},{icon:"usb",label:"USB",on:true,selected:modeState==="usb"}];
-    return `<div class="connection-indicators" aria-label="Connection status">${items.map(item=>`<div class="connection-indicator ${item.on?"active":"inactive"} ${item.selected?"selected":""}" title="${esc(item.label)}: ${item.on?"On":"Off"}"><ha-icon icon="mdi:${item.icon}"></ha-icon><span>${esc(item.label)}</span></div>`).join("")}</div>`;
+    const t=TEXT[langFor(this._hass)];
+    return `<div class="connection-indicators" aria-label="Connection status">${items.map(item=>`<button type="button" disabled class="connection-indicator ${item.on?"active":"inactive"} ${item.selected?"selected":""}" title="${esc(item.label)}: ${item.on?t.on:t.off}"><ha-icon icon="mdi:${item.icon}"></ha-icon><span>${esc(item.label)}<small>${item.on?t.on:t.off}</small></span></button>`).join("")}</div>`;
   }
   _irRow(entityId,label,icon) {
     const st=this._state(entityId);
@@ -259,7 +260,7 @@ class SmlightMultiCard extends HTMLElement {
         h2{font-size:18px;font-weight:600;line-height:1.3;margin:0}
         .model{font-size:12px;color:var(--secondary-text-color);margin-top:3px}
         .chip{font-size:11px;padding:4px 8px;border-radius:20px;background:var(--secondary-background-color);white-space:nowrap}
-        .rows{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px}.connection-indicators{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}.connection-indicator{display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:8px;background:var(--secondary-background-color);color:var(--secondary-text-color);font-size:12px;opacity:.55}.connection-indicator ha-icon{--mdc-icon-size:19px}.connection-indicator.active{opacity:1;color:var(--primary-color)}.connection-indicator.selected{outline:1px solid var(--primary-color)}.infrared-row{display:flex;gap:18px;flex-wrap:wrap;padding:6px 0}
+        .rows{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px}.connection-indicators{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}.connection-indicator{display:flex;align-items:center;gap:6px;padding:7px 10px;border:0;border-radius:8px;background:var(--secondary-background-color);color:var(--secondary-text-color);font:inherit;font-size:12px;opacity:.55;cursor:default}.connection-indicator span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}.connection-indicator small{font-size:10px}.connection-indicator ha-icon{--mdc-icon-size:19px}.connection-indicator.active{opacity:1;color:var(--primary-color)}.connection-indicator.selected{outline:1px solid var(--primary-color)}.infrared-row{display:flex;gap:18px;flex-wrap:wrap;padding:6px 0}
         .row{display:flex;align-items:center;gap:8px;min-width:0}.row ha-icon{--mdc-icon-size:20px;color:var(--primary-color);flex:0 0 auto}.row>div{display:flex;flex-direction:column;gap:3px;min-width:0}
         .label,small{font-size:12px;color:var(--secondary-text-color)}
         .value{font-size:14px;overflow-wrap:anywhere}
