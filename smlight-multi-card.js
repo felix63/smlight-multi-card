@@ -3,22 +3,22 @@
  * Supports SLZB-06, SLZB-MR1 and SLZB-Ultima3.
  * Independent community project; see README for attribution and license.
  */
-const VERSION = "0.9.0";
+const VERSION = "0.10.0";
 const MODELS = ["SLZB-06", "SLZB-MR1", "SLZB-Ultima3"];
 const TEXT = {
   en: {
-    connected:"Connected", connection:"Connection", mode:"Mode", channel:"Firmware channel", irReceiver:"IR receiver", irEmitter:"IR transmitter", radio:"Radio", radios:"Radios", temperature:"Temperature",
-    firmware:"Firmware", core:"Core", coreTemperature:"Core temperature", radioModes:"Radio configuration", radio:"Radio", modeCoordinator:"Zigbee Coordinator", modeRouter:"Zigbee Router", modeHub:"Zigbee Hub", modeThread:"Thread Only", modeThreadOtbr:"Thread + OTBR", modeZwave:"Z-Wave", firmwareVersion:"Firmware version", zigbee:"Zigbee", zwave:"Z-Wave", otbr:"OpenThread Border Router", disconnected:"Disconnected",
+    connected:"Connected", disconnected:"Disconnected", unavailable:"Unavailable", connection:"Connection", mode:"Mode", channel:"Firmware channel", uptime:"Core uptime", irReceiver:"IR receiver", irEmitter:"IR transmitter", radio:"Radio", radios:"Radios", temperature:"Temperature",
+    firmware:"Firmware", core:"Core", coreTemperature:"Core temperature", radioModes:"Radio configuration", radio:"Radio", modeCoordinator:"Zigbee Coordinator", modeRouter:"Zigbee Router", modeHub:"Zigbee Hub", modeThread:"Thread Only", modeThreadOtbr:"Thread + OTBR", modeZwave:"Z-Wave", firmwareVersion:"Firmware version", zigbee:"Zigbee", zwave:"Z-Wave", otbr:"OpenThread Border Router",
     update:"Update available", current:"Up to date", installing:"Installing", memory:"RAM usage", ramCapacity:"RAM capacity (kB)", ambilight:"Ambilight", effect:"Effect", leds:"LEDs", night:"LED night mode", on:"On", off:"Off", updateAction:"Update",
-    unavailable:"Unavailable", notConfigured:"Not configured", restart:"Restart",
+    notConfigured:"Not configured", restart:"Restart",
     confirm:"Tap again to confirm", sent:"Command sent", noEntities:"No matching entities found",
     settings:"Configure entity IDs in the visual editor or card YAML to show additional details."
   },
   nl: {
-    connected:"Verbonden", connection:"Verbinding", mode:"Modus", channel:"Firmwarekanaal", irReceiver:"IR-ontvanger", irEmitter:"IR-zender", radio:"Radio", radios:"Radios", temperature:"Temperatuur",
-    firmware:"Firmware", core:"Core", coreTemperature:"Coretemperatuur", radioModes:"Radio-configuratie", radio:"Radio", modeCoordinator:"Zigbee Coordinator", modeRouter:"Zigbee Router", modeHub:"Zigbee Hub", modeThread:"Thread Only", modeThreadOtbr:"Thread + OTBR", modeZwave:"Z-Wave", firmwareVersion:"Firmwareversie", zigbee:"Zigbee", zwave:"Z-Wave", otbr:"OpenThread Border Router", disconnected:"Niet verbonden",
+    connected:"Verbonden", disconnected:"Niet verbonden", unavailable:"Niet beschikbaar", connection:"Verbinding", mode:"Modus", channel:"Firmwarekanaal", uptime:"Core-uptime", irReceiver:"IR-ontvanger", irEmitter:"IR-zender", radio:"Radio", radios:"Radios", temperature:"Temperatuur",
+    firmware:"Firmware", core:"Core", coreTemperature:"Coretemperatuur", radioModes:"Radio-configuratie", radio:"Radio", modeCoordinator:"Zigbee Coordinator", modeRouter:"Zigbee Router", modeHub:"Zigbee Hub", modeThread:"Thread Only", modeThreadOtbr:"Thread + OTBR", modeZwave:"Z-Wave", firmwareVersion:"Firmwareversie", zigbee:"Zigbee", zwave:"Z-Wave", otbr:"OpenThread Border Router",
     update:"Update beschikbaar", current:"Actueel", installing:"Installeren", memory:"RAM-gebruik", ramCapacity:"RAM-capaciteit (kB)", ambilight:"Ambilight", effect:"Effect", leds:"LEDs", night:"LED-nachtmodus", on:"Aan", off:"Uit", updateAction:"Bijwerken",
-    unavailable:"Niet beschikbaar", notConfigured:"Niet ingesteld", restart:"Herstarten",
+    notConfigured:"Niet ingesteld", restart:"Herstarten",
     confirm:"Tik nogmaals om te bevestigen", sent:"Opdracht verzonden", noEntities:"Geen passende entiteiten gevonden",
     settings:"Configureer entiteit-ID's in de visual editor of YAML van de kaart voor extra informatie."
   }
@@ -28,23 +28,25 @@ const IMAGE_BASE = new URL("./images/", import.meta.url);
 const PROFILES = {
   "SLZB-06": {
     image:"slzb-06.png",
+    connection:"binary_sensor.slzb_06_ethernet", mode:"sensor.slzb_06_connection_mode",
+    channel:"sensor.slzb_06_firmware_channel", core_temperature:"sensor.slzb_06_core_chip_temp",
     ram:"sensor.slzb_06_ram_gebruik", ram_capacity_kb:520, leds:"switch.slzb_06_disable_leds", night:"switch.slzb_06_led_night_mode",
-    connection:"binary_sensor.slzb_06_internet", mode:"sensor.slzb_06_connection_mode",
-    channel:"sensor.slzb_06_firmware_channel",
-    core_update:"update.slzb_06_core_firmware", core_restart:"button.slzb_06_core_restart", core_temperature:"sensor.slzb_06_core_chip_temp",
+    core_update:"update.slzb_06_core_firmware", core_restart:"button.slzb_06_core_restart",
+    zigbee_update:"update.slzb_06_zigbee_firmware", zigbee_restart:"button.slzb_06_zigbee_restart", zwave_restart:"button.slzb_06_zwave_restart",
     radios:[
-      {mode:"Zigbee Coordinator",sensor:"sensor.slzb_06_zigbee_type",update:"update.slzb_06_zigbee_firmware",temperature:"sensor.slzb_06_zigbee_chip_temperatuur",restart:"button.slzb_06_zigbee_opnieuw_opstarten"}
+      {mode:"Zigbee Coordinator",update:"update.slzb_06_zigbee_firmware",temperature:"sensor.slzb_06_zigbee_chip_temperatuur",restart:"button.slzb_06_zigbee_opnieuw_opstarten"}
     ]
   },
   "SLZB-MR1": {
     image:"slzb-mr1.png",
+    connection:"binary_sensor.slzb_mr1_ethernet", mode:"sensor.slzb_mr1_connection_mode",
+    channel:"sensor.slzb_mr1_firmware_channel", core_temperature:"sensor.slzb_ultima3_core_chip_temp",
     ram:"sensor.slzb_mr1_ram_gebruik", ram_capacity_kb:520, leds:"switch.slzb_mr1_disable_leds", night:"switch.slzb_mr1_led_night_mode",
-    connection:"binary_sensor.slzb_mr1_internet", mode:"sensor.slzb_mr1_connection_mode",
-    channel:"sensor.slzb_mr1_firmware_channel",
-    core_update:"update.slzb_mr1_core_firmware", core_restart:"button.slzb_mr1_core_restart", core_temperature:"sensor.slzb_mr1_core_chip_temp",
+    core_update:"update.slzb_mr1_core_firmware", core_restart:"button.slzb_mr1_core_restart",
+    zigbee_update:"update.slzb_mr1_zigbee_firmware", zigbee_restart:"button.slzb_mr1_zigbee_restart", zwave_restart:"button.slzb_mr1_zwave_restart",
     radios:[
-      {mode:"Zigbee Router"},
-      {mode:"Zigbee Coordinator",update:"update.slzb_mr1_zigbee_firmware_2",restart:"button.slzb_mr1_zigbee_opnieuw_opstarten"}
+      {mode:"Zigbee Router",update:"update.slzb_mr1_zigbee_firmware",version:"",restart:"",temperature:"sensor.slzb_mr1_zigbee_chip_temperatuur"},
+      {mode:"Zigbee Coordinator",update:"update.slzb_mr1_zigbee_firmware_2",version:"",restart:"button.slzb_mr1_zigbee_opnieuw_opstarten",temperature:"sensor.slzb_mr1_zigbee_chip_temperatuur_2"}
     ]
   },
   "SLZB-Ultima3": {
@@ -201,13 +203,33 @@ class SmlightMultiCard extends HTMLElement {
     return `<section class="ambilight-section"><div class="ambilight-heading"><div><ha-icon icon="mdi:led-strip"></ha-icon><strong>${esc(t.ambilight)}</strong></div>${effects.length ? `<label class="effect-picker"><span>${esc(t.effect)}</span><select data-action="ambilight-effect" data-entity="${esc(entityId)}"><option value="">—</option>${options}</select></label>` : ""}<button class="secondary" data-action="ambilight-toggle" data-entity="${esc(entityId)}">${isOn ? esc(t.off) : esc(t.on)}</button></div></section>`;
   }
 
-  _connectionIndicators(modeId, ethernetId, wifiId) {
-    const modeState = String(this._state(modeId)?.state || "").toLowerCase();
-    const ethernet = String(this._state(ethernetId)?.state || "off").toLowerCase() === "on";
-    const wifi = String(this._state(wifiId)?.state || "off").toLowerCase() === "on";
-    const items = [{icon:"network-outline",label:"Ethernet",on:ethernet,selected:["eth","ethernet"].includes(modeState)},{icon:"wifi",label:"Wi-Fi",on:wifi,selected:["wifi","wi-fi","wlan"].includes(modeState)},{icon:"usb",label:"USB",on:true,selected:modeState==="usb"}];
-    const t=TEXT[langFor(this._hass)];
-    return `<div class="connection-indicators" aria-label="Connection status">${items.map(item=>`<button type="button" disabled class="connection-indicator ${item.on?"active":"inactive"} ${item.selected?"selected":""}" title="${esc(item.label)}: ${item.on?t.on:t.off}"><ha-icon icon="mdi:${item.icon}"></ha-icon><span>${esc(item.label)}<small>${item.on?t.on:t.off}</small></span></button>`).join("")}</div>`;
+  _connectionRow(modeId, ethernetId, wifiId, t) {
+    const modeState=String(this._state(modeId)?.state || "").toLowerCase();
+    let label="", icon="", state=null;
+    if (["eth","ethernet"].includes(modeState)) { label="Ethernet"; icon="network-outline"; state=this._state(ethernetId)?.state; }
+    else if (["wifi","wi-fi","wlan"].includes(modeState)) { label="Wi-Fi"; icon="wifi"; state=this._state(wifiId)?.state; }
+    else if (modeState==="usb") { label="USB"; icon="usb"; state="on"; }
+    else return "";
+    const status=state==null ? t.unavailable : (["on","connected","online"].includes(String(state).toLowerCase()) ? t.connected : t.disconnected);
+    return `<div class="row"><ha-icon icon="mdi:${icon}"></ha-icon><div><span class="label">${esc(label)}</span><span class="value">${esc(status)}</span></div></div>`;
+  }
+  _uptimeRow(entityId,t) {
+    const st=this._state(entityId);
+    if(!st || ["unknown","unavailable","none"].includes(String(st.state).toLowerCase())) return "";
+    const raw=String(st.state);
+    const unit=String(st.attributes?.unit_of_measurement || "").toLowerCase();
+    let value=raw;
+    const numeric=Number(raw);
+    if(Number.isFinite(numeric) && raw.trim()!=="") {
+      let seconds=numeric;
+      if(["ms","millisecond","milliseconds"].includes(unit)) seconds=numeric/1000;
+      else if(["min","minute","minutes"].includes(unit)) seconds=numeric*60;
+      else if(["h","hr","hour","hours"].includes(unit)) seconds=numeric*3600;
+      else if(["d","day","days"].includes(unit)) seconds=numeric*86400;
+      const days=Math.floor(seconds/86400), hours=Math.floor((seconds%86400)/3600), minutes=Math.floor((seconds%3600)/60);
+      value=[days?days+"d":"",hours?hours+"h":"",minutes?minutes+"m":""].filter(Boolean).join(" ") || "<1m";
+    } else if(unit && !/\b(d|h|m|s)\b/i.test(raw)) value += " "+unit;
+    return `<div class="row"><ha-icon icon="mdi:clock-outline"></ha-icon><div><span class="label">${esc(t.uptime)}</span><span class="value">${esc(value)}</span></div></div>`;
   }
   _irRow(entityId,label,icon) {
     const st=this._state(entityId);
@@ -229,10 +251,10 @@ class SmlightMultiCard extends HTMLElement {
     const t = TEXT[langFor(this._hass)];
     const profile = PROFILES[this._config.model] || {};
     const e = {...profile, ...(this._config.entities || {})};
-    const connection = e.connection || this._findEntity(["connection"],["internet","connection","online"]);
     const mode = e.mode || this._findEntity(["mode"],["connection mode","mode"]);
     const channel = e.channel || this._findEntity(["channel"],["firmware channel","channel"]);
     const coreTemperature = e.core_temperature || this._findEntity(["core_temperature"],["core temperature","temperature core","cpu temperature","core temp"]);
+    const coreUptime = e.core_uptime || this._findEntity(["core_uptime"],["core uptime","uptime"]);
     const configuredRadios = Array.isArray(this._config.radios) ? this._config.radios : [];
     const radioConfigs = [0,1,2].map(index => {
       const defaults = profile.radios?.[index] || {};
@@ -240,18 +262,16 @@ class SmlightMultiCard extends HTMLElement {
       return {mode:custom.mode || defaults.mode,update:custom.update || defaults.update,version:custom.version || defaults.version,restart:custom.restart || defaults.restart,temperature:custom.temperature || defaults.temperature,sensor:custom.sensor || defaults.sensor};
     }).filter(radio => radio.mode && RADIO_MODES.includes(radio.mode));
     const model = MODELS.includes(this._config.model) ? this._config.model : (this._config.model === "auto" ? "SMLIGHT coordinator" : this._config.model);
-    const rows = [this._entityRow(t.channel, channel)].join("");
-    const connectionIndicators = this._config.show_radio && this._config.model === "SLZB-Ultima3" ? this._connectionIndicators(mode, profile.connection, profile.connection_wifi) : "";
-    const infrared = [this._irRow(e.ir_receiver,t.irReceiver,"mdi:remote"),this._irRow(e.ir_emitter,t.irEmitter,"mdi:remote-tv")].join("");
-    const firmware = this._config.show_firmware ? [
-      this._firmwareRow(t.core,e.core_update,e.core_restart,t,coreTemperature,true),
-      ...radioConfigs.map((radio,index) => this._radioSection(radio,index,t))
-    ].join("") : "";
-    const memory = this._ramSection(e.ram,this._config.ram_capacity_kb ?? e.ram_capacity_kb,t);
-    const ambilightId = this._config.entities?.ambilight || e.ambilight;
+    const rows = [this._connectionRow(mode,e.connection,e.connection_wifi,t),this._entityRow(t.channel,channel),this._uptimeRow(coreUptime,t)].filter(Boolean).join("");
+    const infrared = this._config.show_ir === false ? "" : [this._irRow(e.ir_receiver,t.irReceiver,"mdi:remote"),this._irRow(e.ir_emitter,t.irEmitter,"mdi:remote-tv")].join("");
+    const coreFirmware = this._config.show_firmware ? this._firmwareRow(t.core,e.core_update,e.core_restart,t,coreTemperature,true) : "";
+    const radioFirmware = this._config.show_radio === false ? "" : radioConfigs.map((radio,index) => this._radioSection(radio,index,t)).join("");
+    const firmware = [coreFirmware,radioFirmware].filter(Boolean).join("");
+    const memory = this._config.show_ram === false ? "" : this._ramSection(e.ram,this._config.ram_capacity_kb ?? e.ram_capacity_kb,t);
+    const ambilightId = e.ambilight;
     const ambilight = this._config.show_ambilight === false ? "" : this._ambilightSection(ambilightId,t);
-    const toggles = [this._toggleControl(e.leds,t.leds,"led-on",true),this._toggleControl(e.night,t.night,"weather-night",false)].join("");
-    const hasContent = rows || connectionIndicators || infrared || firmware || memory || toggles || ambilight;
+    const toggles = this._config.show_leds === false ? "" : [this._toggleControl(e.leds,t.leds,"led-on",true),this._toggleControl(e.night,t.night,"weather-night",false)].join("");
+    const hasContent = rows || infrared || firmware || memory || toggles || ambilight;
     const html = `
       <style>
         :host{display:block;color:var(--primary-text-color)}
@@ -260,7 +280,7 @@ class SmlightMultiCard extends HTMLElement {
         h2{font-size:18px;font-weight:600;line-height:1.3;margin:0}
         .model{font-size:12px;color:var(--secondary-text-color);margin-top:3px}
         .chip{font-size:11px;padding:4px 8px;border-radius:20px;background:var(--secondary-background-color);white-space:nowrap}
-        .rows{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px}.connection-indicators{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}.connection-indicator{display:flex;align-items:center;gap:6px;padding:7px 10px;border:0;border-radius:8px;background:var(--secondary-background-color);color:var(--secondary-text-color);font:inherit;font-size:12px;opacity:.55;cursor:default}.connection-indicator span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}.connection-indicator small{font-size:10px}.connection-indicator ha-icon{--mdc-icon-size:19px}.connection-indicator.active{opacity:1;color:var(--primary-color)}.connection-indicator.selected{outline:1px solid var(--primary-color)}.infrared-row{display:flex;gap:18px;flex-wrap:wrap;padding:6px 0}
+.rows{display:flex;align-items:center;gap:8px 22px;flex-wrap:wrap;margin:2px 0 10px}.rows>.row{flex:0 1 auto}
         .row{display:flex;align-items:center;gap:8px;min-width:0}.row ha-icon{--mdc-icon-size:20px;color:var(--primary-color);flex:0 0 auto}.row>div{display:flex;flex-direction:column;gap:3px;min-width:0}
         .label,small{font-size:12px;color:var(--secondary-text-color)}
         .value{font-size:14px;overflow-wrap:anywhere}
@@ -277,12 +297,11 @@ class SmlightMultiCard extends HTMLElement {
       </style>
       <ha-card>
         <div class="hero">${this._config.show_image!==false && (this._config.image_url || profile.image) ? `<img class="product-image" src="${esc(this._config.image_url || new URL(profile.image, IMAGE_BASE).href)}" alt="${esc(model)}">` : ""}<div class="heading"><h2>${esc(this._config.title || this._config.name)}</h2><span class="chip">${esc(model)}</span></div></div>
-        ${rows ? `<div class="rows">${rows}</div>` : ""}
-        ${connectionIndicators}
-        ${infrared ? `<div class="infrared-row">${infrared}</div>` : ""}
+${rows ? `<div class="rows">${rows}</div>` : ""}
         ${memory}
-        ${ambilight}
         ${toggles ? `<h3><ha-icon icon="mdi:lightbulb-group-outline"></ha-icon>${esc(t.leds)}</h3><div class="toggle-grid">${toggles}</div>` : ""}
+        ${ambilight}
+        ${infrared ? `<div class="infrared-row">${infrared}</div>` : ""}
         ${firmware ? `<h3><ha-icon icon="mdi:radio-tower"></ha-icon>${esc(t.firmware)}</h3>${firmware}` : ""}
         ${!hasContent ? `<div class="empty">${esc(t.noEntities)}<br>${esc(t.settings)}</div>` : ""}
       </ha-card>`;
@@ -357,23 +376,31 @@ class SmlightMultiCardEditor extends HTMLElement {
     });
     this._render();
   }
-  _schema() {
+  _schema(model=this._config.model) {
     const fields=[
       {name:"title",label:"Card title",selector:{text:{}}},
       {name:"model",label:"Device model",selector:{select:{mode:"dropdown",options:[
         {label:"Automatic",value:"auto"},{label:"SLZB-06",value:"SLZB-06"},
         {label:"SLZB-MR1",value:"SLZB-MR1"},{label:"SLZB-Ultima3",value:"SLZB-Ultima3"}
       ]}}},
-      {type:"expandable",name:"display_options",title:"Display options",icon:"mdi:eye-settings",flatten:true,schema:[{name:"show_image",label:"Device image",selector:{boolean:{}}},{name:"show_firmware",label:"Firmware details",selector:{boolean:{}}},{name:"show_radio",label:"Connection status icons",selector:{boolean:{}}}]},
+      {type:"expandable",name:"display_options",title:"Display options",icon:"mdi:eye-settings",flatten:true,schema:[
+        {name:"show_image",label:"Show device image",selector:{boolean:{}}},
+        {name:"show_firmware",label:"Show firmware",selector:{boolean:{}}},
+        {name:"show_radio",label:"Show radio",selector:{boolean:{}}},
+        {name:"show_ram",label:"Show RAM",selector:{boolean:{}}},
+        {name:"show_leds",label:"Show LED controls",selector:{boolean:{}}},
+        {name:"show_ambilight",label:"Show Ambilight",selector:{boolean:{}},visible:{field:"model",value:"SLZB-Ultima3"}},
+        {name:"show_ir",label:"Show IR activity",selector:{boolean:{}},visible:{field:"model",value:"SLZB-Ultima3"}}
+      ]},
       {name:"confirm_actions",label:"Confirm restart actions",selector:{boolean:{}}},
-      ...["connection","mode","channel","core_temperature","ram","leds","night","core_update","core_restart"].map(name=>({
-        name,label:name.replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase()),selector:{entity:{}}
+      ...["connection","connection_wifi","mode","channel","core_uptime","core_temperature","ram","leds","night","core_update","core_restart","ambilight","ir_receiver","ir_emitter"].map(name=>({
+        name,label:name.replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase()),selector:{entity:{}},
+        ...(["connection_wifi","ambilight","ir_receiver","ir_emitter"].includes(name)?{visible:{field:"model",value:"SLZB-Ultima3"}}:{})
       })),
-      {name:"ambilight",label:"Ambilight light",selector:{entity:{}},visible:{field:"model",value:"SLZB-Ultima3"}},
-      {name:"ram_capacity_kb",label:"RAM capacity (kB)",selector:{number:{min:1,max:8192,step:1,mode:"box",unit_of_measurement:"kB"}}},
-      {name:"show_ambilight",label:"Show Ambilight section",selector:{boolean:{}},visible:{field:"model",value:"SLZB-Ultima3"}}
+      {name:"ram_capacity_kb",label:"RAM capacity (kB)",selector:{number:{min:1,max:8192,step:1,mode:"box",unit_of_measurement:"kB"}}}
     ];
-    for(let i=1;i<=3;i++){
+    const radioCount=model==="SLZB-Ultima3"?3:model==="SLZB-MR1"?2:1;
+    for(let i=1;i<=radioCount;i++){
       fields.push({type:"expandable",name:`radio${i}`,title:`Radio ${i}`,icon:"mdi:radio-tower",flatten:true,schema:[
         {name:`radio${i}_mode`,label:"Radio mode",selector:{select:{mode:"dropdown",options:RADIO_MODES.map(value=>({label:value,value}))}}},
         ...["update","version","temperature"].map(field=>({name:`radio${i}_${field}`,label:({update:"Firmware update entity",version:"Firmware version entity",temperature:"Temperature sensor"})[field],selector:{entity:{}},visible:{field:`radio${i}_mode`,value:"Z-Wave",operator:"not_eq"}})),
@@ -393,18 +420,21 @@ class SmlightMultiCardEditor extends HTMLElement {
       show_image:this._config.show_image !== false,
       show_firmware:this._config.show_firmware !== false,
       show_radio:this._config.show_radio !== false,
+      show_ram:this._config.show_ram !== false,
+      show_leds:this._config.show_leds !== false,
       show_ambilight:this._config.show_ambilight !== false,
+      show_ir:this._config.show_ir !== false,
       confirm_actions:this._config.confirm_actions !== false,
       ...this._config.entities,
-      ...Object.fromEntries(["connection","mode","channel","core_temperature","ram","leds","night","core_update","core_restart","ambilight"].map(key=>[key,this._config[key] || this._config.entities?.[key] || ""])),
+      ...Object.fromEntries(["connection","connection_wifi","mode","channel","core_uptime","core_temperature","ram","leds","night","core_update","core_restart","ambilight","ir_receiver","ir_emitter"].map(key=>[key,this._config[key] || this._config.entities?.[key] || ""])),
       ram_capacity_kb:this._config.ram_capacity_kb ?? PROFILES[this._config.model]?.ram_capacity_kb ?? "",
       ...Object.fromEntries(Array.from({length:3},(_,i)=>{const n=i+1;return [[`radio${n}_mode`,this._config[`radio${n}_mode`] || ""],[`radio${n}_update`,this._config[`radio${n}_update`] || ""],[`radio${n}_restart`,this._config[`radio${n}_restart`] || ""],[`radio${n}_temperature`,this._config[`radio${n}_temperature`] || ""],[`radio${n}_version`,this._config[`radio${n}_version`] || ""]]}).flat())
     };
-    form.schema=this._schema();
+    form.schema=this._schema(this._config.model);
     form.addEventListener("value-changed",ev=>{
       ev.stopPropagation();
       const value=ev.detail.value || {};
-      const entityKeys=["connection","mode","channel","core_temperature","ram","leds","night","core_update","core_restart","ambilight"];
+      const entityKeys=["connection","connection_wifi","mode","channel","core_uptime","core_temperature","ram","leds","night","core_update","core_restart","ambilight","ir_receiver","ir_emitter"];
       const entities=Object.fromEntries(entityKeys.filter(key=>value[key]).map(key=>[key,value[key]]));
       const radios=Array.from({length:3},(_,i)=>{
         const n=i+1;
@@ -420,6 +450,7 @@ class SmlightMultiCardEditor extends HTMLElement {
       for(let i=1;i<=3;i++) for(const key of ["mode","update","version","restart","temperature"]) delete preserved[`radio${i}_${key}`];
       const config={...preserved,...base,type:"custom:smlight-multi-card",entities,radios};
       this._config=config;
+      if(value.model && form.schema!==this._schema(value.model)) form.schema=this._schema(value.model);
       this.dispatchEvent(new CustomEvent("config-changed",{detail:{config},bubbles:true,composed:true}));
     });;
   }
