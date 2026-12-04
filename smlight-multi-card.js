@@ -30,9 +30,9 @@ const PROFILES = {
     ram:"sensor.slzb_06_ram_gebruik", leds:"switch.slzb_06_disable_leds", night:"switch.slzb_06_led_night_mode",
     connection:"binary_sensor.slzb_06_internet", mode:"sensor.slzb_06_connection_mode",
     channel:"sensor.slzb_06_firmware_channel",
-    core_update:"update.slzb_06_core_firmware", core_restart:"button.slzb_06_core_restart",
+    core_update:"update.slzb_06_core_firmware", core_restart:"button.slzb_06_core_restart", core_temperature:"sensor.slzb_06_core_chip_temp",
     radios:[
-      {mode:"Zigbee Coordinator",sensor:"sensor.slzb_06_zigbee_type",update:"update.slzb_06_zigbee_firmware",restart:"button.slzb_06_zigbee_opnieuw_opstarten"}
+      {mode:"Zigbee Coordinator",sensor:"sensor.slzb_06_zigbee_type",update:"update.slzb_06_zigbee_firmware",temperature:"sensor.slzb_06_zigbee_chip_temperatuur",restart:"button.slzb_06_zigbee_opnieuw_opstarten"}
     ]
   },
   "SLZB-MR1": {
@@ -40,7 +40,7 @@ const PROFILES = {
     ram:"sensor.slzb_mr1_ram_gebruik", leds:"switch.slzb_mr1_disable_leds", night:"switch.slzb_mr1_led_night_mode",
     connection:"binary_sensor.slzb_mr1_internet", mode:"sensor.slzb_mr1_connection_mode",
     channel:"sensor.slzb_mr1_firmware_channel",
-    core_update:"update.slzb_mr1_core_firmware", core_restart:"button.slzb_mr1_core_restart",
+    core_update:"update.slzb_mr1_core_firmware", core_restart:"button.slzb_mr1_core_restart", core_temperature:"sensor.slzb_mr1_core_chip_temp",
     radios:[
       {mode:"Zigbee Router"},
       {mode:"Zigbee Coordinator",update:"update.slzb_mr1_zigbee_firmware_2",restart:"button.slzb_mr1_zigbee_opnieuw_opstarten"}
@@ -51,10 +51,10 @@ const PROFILES = {
     ram:"sensor.slzb_ultima3_ram_gebruik", leds:"switch.slzb_ultima3_disable_leds", night:"switch.slzb_ultima3_led_night_mode",
     connection:"binary_sensor.slzb_ultima3_internet", mode:"sensor.slzb_ultima3_connection_mode",
     channel:"sensor.slzb_ultima3_firmware_channel",
-    core_update:"update.slzb_ultima3_core_firmware", core_restart:"button.slzb_ultima3_core_restart",
+    core_update:"update.slzb_ultima3_core_firmware", core_restart:"button.slzb_ultima3_core_restart", core_temperature:"sensor.slzb_ultima3_core_chip_temp",
     radios:[
-      {mode:"Zigbee Coordinator",sensor:"sensor.slzb_ultima3_zigbee_type_2",update:"update.slzb_ultima3_zigbee_firmware_2",restart:"button.slzb_ultima3_zigbee_opnieuw_opstarten_2"},
-      {mode:"Thread + OTBR",update:"update.slzb_ultima3_zigbee_firmware",restart:"button.slzb_ultima3_zigbee_opnieuw_opstarten"},
+      {mode:"Zigbee Coordinator",sensor:"sensor.slzb_ultima3_zigbee_type_2",update:"update.slzb_ultima3_zigbee_firmware_2",temperature:"sensor.slzb_ultima3_zigbee_chip_temperatuur",restart:"button.slzb_ultima3_zigbee_opnieuw_opstarten_2"},
+      {mode:"Thread + OTBR",update:"update.slzb_ultima3_zigbee_firmware",temperature:"sensor.slzb_ultima3_zigbee_chip_temperatuur_2",restart:"button.slzb_ultima3_zigbee_opnieuw_opstarten"},
       {mode:"Z-Wave",restart:"button.slzb_ultima3_zigbee_opnieuw_opstarten_3"}
     ]
   }
@@ -142,7 +142,7 @@ class SmlightMultiCard extends HTMLElement {
       }
     }
     const updateButton = st && String(st.state).toLowerCase() === "on"
-      ? `<button data-action="update" data-entity="${esc(updateId)}">${esc(t.updateAction)}</button>` : "";
+      ? `<button data-action="update" data-entity="${esc(updateId)}">${esc(t.update)}</button>` : "";
     const restartButton = restartId && this._state(restartId)
       ? `<button class="secondary" data-action="restart" data-entity="${esc(restartId)}" data-label="${esc(label)}">${esc(t.restart)}</button>` : "";
     const validTemp = temp && !["unknown","unavailable","none"].includes(String(temp.state).toLowerCase());
