@@ -4,21 +4,22 @@ A configurable Lovelace card for SMLIGHT coordinators in Home Assistant.
 
 **Supported device families:** SLZB-06, SLZB-MR1 and SLZB-Ultima3  
 **Languages:** English and Dutch (automatically selected from Home Assistant)  
-**Status:** early development (0.9.0; Ultima3 connection and IR details)
+**Status:** early development (0.10.0; connection, uptime and configurable sections)
 
 This is an independent community project and is not affiliated with SMLIGHT or Home Assistant. SMLIGHT and product names are trademarks of their respective owners.
 
 ## Features
 
 - Model-specific bundled PNG device artwork and responsive product header
-- Icon-based Ethernet, Wi-Fi and USB connection status, firmware channel and IR receiver/transmitter activity
+- Active connection type and status (Ethernet, Wi-Fi or USB), firmware channel and optional Core uptime on one information line
+- Optional display controls for RAM, LED controls, Ambilight and IR activity
 - **Firmware** section with a Core block and up to three configurable radio blocks
 - Radio modes: Zigbee Coordinator, Zigbee Router, Zigbee Hub, Thread Only, Thread + OTBR and Z-Wave
 - Update status, installed firmware version, temperature and restart action for non-Z-Wave radios; Z-Wave shows its restart action
 - LED on/off and LED night-mode controls
 - Graphical RAM-usage meter with model-specific internal-memory capacity, percentage and used/total display
 - Optional Ultima3 Ambilight controls (power and effect selection), configurable only for the Ultima3 profile
-- Compact visual editor with grouped display options and per-radio settings; Z-Wave hides non-applicable firmware fields
+- Compact visual editor with readable display-option labels and model-specific radio slots (1 for SLZB-06, 2 for MR1, 3 for Ultima3); Z-Wave hides non-applicable firmware fields
 - Home Assistant visual editor for model, display options and entity overrides
 - English and Dutch interface
 - Model-specific entity profiles with optional YAML overrides
@@ -50,13 +51,18 @@ title: Zigbee Coordinator
 model: SLZB-06 # SLZB-06, SLZB-MR1, SLZB-Ultima3 or auto
 confirm_actions: true
 show_image: true
-show_firmware: true # controls the Firmware section
-show_radio: true    # shows Ultima3 connection status indicators
+show_firmware: true # Core firmware details
+show_radio: true    # Radio firmware blocks
+show_ram: true
+show_leds: true
+show_ambilight: true # Ultima3 only
+show_ir: true       # Ultima3 only
 # image_url: https://example.com/my-device-image.png
 entities:
   connection: binary_sensor.your_slzb_ethernet
   mode: sensor.your_slzb_connection_mode
   channel: sensor.your_slzb_firmware_channel
+  core_uptime: sensor.your_slzb_core_uptime # optional; displayed when available
   temperature: sensor.your_slzb_temperature
   ram: sensor.your_slzb_ram_usage
   ambilight: light.slzb_ultima3_ambilight # optional, Ultima3 only
@@ -69,6 +75,7 @@ entities:
   core_temperature: sensor.your_slzb_core_temperature
 ram_capacity_kb: 520 # optional override; model defaults: 520 / 520 / 320 kB
 show_ambilight: true
+show_ir: true
 radios:
   - mode: Zigbee Coordinator
     update: update.your_slzb_zigbee_firmware
@@ -83,19 +90,19 @@ radios:
     restart: button.your_slzb_zwave_restart
 ```
 
-All entity IDs in the example are placeholders. Check the actual IDs under **Settings → Devices & services → Entities**. A row is hidden when its entity is missing, unavailable or unknown. Core temperature is discovered automatically where a matching entity is exposed; set `entities.core_temperature` to override it. Each radio slot can be configured independently under `radios:`. Up to three radio slots are supported. For non-Z-Wave radios, the update entity provides update status and, when available, the installed firmware version through its `installed_version` attribute. A separate `version:` entity can override/supply the version. Temperature and restart entities are configured per radio. Z-Wave intentionally displays only its restart action. RAM usage is displayed as a bar and percentage using the model's nominal internal RAM capacity (SLZB-06: 520 kB; SLZB-MR1: 520 kB; SLZB-Ultima3: 320 kB). Override this with `ram_capacity_kb` if your hardware revision differs. The Ultima3's separate PSRAM is not included in this internal-RAM percentage. The Ambilight section appears when the configured light entity exists; it can be hidden with `show_ambilight: false`.
+All entity IDs in the example are placeholders. Check the actual IDs under **Settings → Devices & services → Entities**. A row is hidden when its entity is missing, unavailable or unknown. Core temperature is discovered automatically where a matching entity is exposed; set `entities.core_temperature` to override it. Each radio slot can be configured independently under `radios:`. Up to three radio slots are supported. For non-Z-Wave radios, the update entity provides update status and, when available, the installed firmware version through its `installed_version` attribute. A separate `version:` entity can override/supply the version. Temperature and restart entities are configured per radio. Z-Wave intentionally displays only its restart action. RAM usage is displayed as a bar and percentage using the model's nominal internal RAM capacity (SLZB-06: 520 kB; SLZB-MR1: 520 kB; SLZB-Ultima3: 320 kB). Override this with `ram_capacity_kb` if your hardware revision differs. The Ultima3's separate PSRAM is not included in this internal-RAM percentage. Use `show_ram`, `show_leds`, `show_ambilight` and `show_ir` to show or hide these sections. `show_firmware` controls Core firmware details; `show_radio` controls the radio firmware blocks. The optional `core_uptime` entity is shown beside the connection and firmware-channel fields when available.
 
 ## Model-specific defaults
 
-The defaults below are based on entities found in one Home Assistant installation. They are starting profiles, not universal IDs guaranteed by every integration version.
+The defaults below are based on the entity IDs supplied for this installation. They are starting profiles, not universal IDs guaranteed by every integration version. The connection row displays only the currently selected connection type and its status; the Core uptime field is optional.
 
-- **SLZB-06:** core and Zigbee firmware, core/Zigbee chip temperatures, LED controls, RAM and restart actions.
-- **SLZB-MR1:** core and active Zigbee firmware, separate router/coordinator radio-type and chip-temperature sensors, LED controls and RAM.
-- **SLZB-Ultima3:** core, OTBR and Zigbee firmware; core and radio chip temperatures; separate core, OTBR, Zigbee and Z-Wave restart actions; LED controls. The RAM sensor is shown as a percentage bar against the model's internal RAM capacity. The Ultima3 Ambilight section is available when its light entity exists. The card also shows the last receiver and emitter timestamps when the infrared entities are available.
+- **SLZB-06:** Ethernet connection, firmware channel, core and Zigbee firmware, core/Zigbee chip temperatures, LED controls, RAM and restart actions.
+- **SLZB-MR1:** Ethernet connection, firmware channel, core firmware, Zigbee Router and Coordinator firmware slots with their respective temperature sensors, LED controls and RAM.
+- **SLZB-Ultima3:** Ethernet/Wi-Fi/USB connection status, firmware channel, core, OTBR and Zigbee firmware; core and radio chip temperatures; separate core, OTBR, Zigbee and Z-Wave restart actions; LED controls. The RAM sensor is shown as a percentage bar against the model's internal RAM capacity. The Ultima3 Ambilight section is available when its light entity exists. The card also shows the last receiver and emitter timestamps when the infrared entities are available.
 
 ### Ambilight (SLZB-Ultima3)
 
-The Ultima3 profile includes `light.slzb_ultima3_ambilight`, `binary_sensor.slzb_ultima3_ethernet`, `binary_sensor.slzb_ultima3_internet`, `infrared.living_room_slzb_ultima3_infrared_receiver` and `infrared.slzb_ultima3_ir_emitter`. Connection indicators show Ethernet, Wi-Fi and USB status; the selected connection mode is outlined. When the entity is available, the optional section provides an on/off control and a selector for the effects exposed by Home Assistant. Set `show_ambilight: false` to hide it.
+The Ultima3 profile includes `light.slzb_ultima3_ambilight`, `binary_sensor.slzb_ultima3_ethernet`, `binary_sensor.slzb_ultima3_internet`, `infrared.living_room_slzb_ultima3_infrared_receiver` and `infrared.slzb_ultima3_ir_emitter`. The information row shows only the active Ethernet, Wi-Fi or USB connection and its connected/disconnected status. When the entity is available, the optional Ambilight section provides an on/off control and a selector for the effects exposed by Home Assistant. Set `show_ambilight: false` to hide it. IR activity can be hidden with `show_ir: false`.
 
 ### RAM meter
 
@@ -114,7 +121,7 @@ The repository bundles PNG illustrations for the SLZB-06, SLZB-MR1 and SLZB-Ulti
 The card is a standalone JavaScript module and requires no build step.
 
 - Main file: `smlight-multi-card.js`
-- Version: `0.9.0`
+- Version: `0.10.0`
 - License: GNU Affero General Public License v3.0 only (AGPL-3.0-only); see [LICENSE](LICENSE).
 
 This project was developed with reference to the feature set and configuration approach of [BeGiBue/home-assistant-slzb-card](https://github.com/BeGiBue/home-assistant-slzb-card), which targets the SLZB-MRW10U. This repository is a separate implementation intended to support the SLZB-06, SLZB-MR1 and SLZB-Ultima3. The upstream project is also licensed under AGPL-3.0-only.
