@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0
+
+- Kept the Core firmware block and added configurable core-temperature display.
+- Replaced the fixed firmware rows with up to three configurable radio sections.
+- Added six selectable radio modes: Zigbee Coordinator, Zigbee Router, Zigbee Hub, Thread Only, Thread + OTBR and Z-Wave.
+- Added per-radio update status, firmware version, temperature and restart configuration; Z-Wave shows restart only.
+- Extended the visual editor with radio mode and entity selectors.
+
+
 ## 0.4.0
 
 - Renamed the **Radios** section back to **Firmware**.
