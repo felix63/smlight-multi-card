@@ -3,7 +3,7 @@
  * Supports SLZB-06, SLZB-MR1 and SLZB-Ultima3.
  * Independent community project; see README for attribution and license.
  */
-const VERSION = "0.11.0";
+const VERSION = "0.11.1";
 const MODELS = ["SLZB-06", "SLZB-MR1", "SLZB-Ultima3"];
 const TEXT = {
   en: {
