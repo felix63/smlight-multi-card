@@ -20,7 +20,7 @@ const TEXT = {
     update:"Update beschikbaar", current:"Actueel", installing:"Installeren", memory:"RAM-gebruik", leds:"LEDs", night:"LED-nachtmodus", on:"Aan", off:"Uit", updateAction:"Bijwerken",
     unavailable:"Niet beschikbaar", notConfigured:"Niet ingesteld", restart:"Herstarten",
     confirm:"Tik nogmaals om te bevestigen", sent:"Opdracht verzonden", noEntities:"Geen passende entiteiten gevonden",
-    settings:"Configureer entiteit-ID's in de YAML van de kaart voor extra informatie."
+    settings:"Configureer entiteit-ID's in de visual editor of YAML van de kaart voor extra informatie."
   }
 };
 const PROFILES = {
