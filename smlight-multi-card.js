@@ -3,12 +3,12 @@
  * Supports SLZB-06, SLZB-MR1 and SLZB-Ultima3.
  * Independent community project; see README for attribution and license.
  */
-const VERSION = "0.4.0";
+const VERSION = "0.5.0";
 const MODELS = ["SLZB-06", "SLZB-MR1", "SLZB-Ultima3"];
 const TEXT = {
   en: {
     connected:"Connected", connection:"Connection", mode:"Mode", channel:"Firmware channel", radio:"Radio", radios:"Radios", temperature:"Temperature",
-    firmware:"Firmware", core:"Core", zigbee:"Zigbee", zwave:"Z-Wave", otbr:"OpenThread Border Router", disconnected:"Disconnected",
+    firmware:"Firmware", core:"Core", coreTemperature:"Core temperature", radioModes:"Radio configuration", radio:"Radio", modeCoordinator:"Zigbee Coordinator", modeRouter:"Zigbee Router", modeHub:"Zigbee Hub", modeThread:"Thread Only", modeThreadOtbr:"Thread + OTBR", modeZwave:"Z-Wave", firmwareVersion:"Firmware version", zigbee:"Zigbee", zwave:"Z-Wave", otbr:"OpenThread Border Router", disconnected:"Disconnected",
     update:"Update available", current:"Up to date", installing:"Installing", memory:"RAM usage", leds:"LEDs", night:"LED night mode", on:"On", off:"Off", updateAction:"Update",
     unavailable:"Unavailable", notConfigured:"Not configured", restart:"Restart",
     confirm:"Tap again to confirm", sent:"Command sent", noEntities:"No matching entities found",
@@ -16,41 +16,47 @@ const TEXT = {
   },
   nl: {
     connected:"Verbonden", connection:"Verbinding", mode:"Modus", channel:"Firmwarekanaal", radio:"Radio", radios:"Radios", temperature:"Temperatuur",
-    firmware:"Firmware", core:"Core", zigbee:"Zigbee", zwave:"Z-Wave", otbr:"OpenThread Border Router", disconnected:"Niet verbonden",
+    firmware:"Firmware", core:"Core", coreTemperature:"Coretemperatuur", radioModes:"Radio-configuratie", radio:"Radio", modeCoordinator:"Zigbee Coordinator", modeRouter:"Zigbee Router", modeHub:"Zigbee Hub", modeThread:"Thread Only", modeThreadOtbr:"Thread + OTBR", modeZwave:"Z-Wave", firmwareVersion:"Firmwareversie", zigbee:"Zigbee", zwave:"Z-Wave", otbr:"OpenThread Border Router", disconnected:"Niet verbonden",
     update:"Update beschikbaar", current:"Actueel", installing:"Installeren", memory:"RAM-gebruik", leds:"LEDs", night:"LED-nachtmodus", on:"Aan", off:"Uit", updateAction:"Bijwerken",
     unavailable:"Niet beschikbaar", notConfigured:"Niet ingesteld", restart:"Herstarten",
     confirm:"Tik nogmaals om te bevestigen", sent:"Opdracht verzonden", noEntities:"Geen passende entiteiten gevonden",
     settings:"Configureer entiteit-ID's in de visual editor of YAML van de kaart voor extra informatie."
   }
 };
+const RADIO_MODES = ["Zigbee Coordinator","Zigbee Router","Zigbee Hub","Thread Only","Thread + OTBR","Z-Wave"];
 const PROFILES = {
   "SLZB-06": {
     image:"https://www.domoticalia.es/8334-thickbox_default/smlight-slzb-06-adaptador-zigbee-ethernet-poe-usb-lan-wifi-CC2652P.jpg",
     ram:"sensor.slzb_06_ram_gebruik", leds:"switch.slzb_06_disable_leds", night:"switch.slzb_06_led_night_mode",
     connection:"binary_sensor.slzb_06_internet", mode:"sensor.slzb_06_connection_mode",
-    channel:"sensor.slzb_06_firmware_channel", radios:[["Zigbee","sensor.slzb_06_zigbee_type"]],
+    channel:"sensor.slzb_06_firmware_channel",
     core_update:"update.slzb_06_core_firmware", core_restart:"button.slzb_06_core_restart",
-    zigbee_update:"update.slzb_06_zigbee_firmware", zigbee_restart:"button.slzb_06_zigbee_opnieuw_opstarten"
+    radios:[
+      {mode:"Zigbee Coordinator",update:"update.slzb_06_zigbee_firmware",restart:"button.slzb_06_zigbee_opnieuw_opstarten"}
+    ]
   },
   "SLZB-MR1": {
     image:"https://mediarath.de/cdn/shop/files/500010547-1-www-mediarath-de-smarthome-shop-smlight-slzb-mr1-zigbee-thread-multiradio-cc2652p7-efr32mg21-lan-poe-usb-wi-fi-2jpg-103168.jpg?v=1763023167",
     ram:"sensor.slzb_mr1_ram_gebruik", leds:"switch.slzb_mr1_disable_leds", night:"switch.slzb_mr1_led_night_mode",
     connection:"binary_sensor.slzb_mr1_internet", mode:"sensor.slzb_mr1_connection_mode",
     channel:"sensor.slzb_mr1_firmware_channel",
-    radios:[["Zigbee router","sensor.slzb_mr1_zigbee_type"],["Zigbee coordinator","sensor.slzb_mr1_zigbee_type_2"]],
     core_update:"update.slzb_mr1_core_firmware", core_restart:"button.slzb_mr1_core_restart",
-    zigbee_update:"update.slzb_mr1_zigbee_firmware_2", zigbee_restart:"button.slzb_mr1_zigbee_opnieuw_opstarten"
+    radios:[
+      {mode:"Zigbee Router"},
+      {mode:"Zigbee Coordinator",update:"update.slzb_mr1_zigbee_firmware_2",restart:"button.slzb_mr1_zigbee_opnieuw_opstarten"}
+    ]
   },
   "SLZB-Ultima3": {
     image:"https://www.swiss-domotique.ch/14314-large_default/smlight-slzb-ultima-3-multi-radio-zigbee-thread-wlan-ethernet-adapter.jpg",
     ram:"sensor.slzb_ultima3_ram_gebruik", leds:"switch.slzb_ultima3_disable_leds", night:"switch.slzb_ultima3_led_night_mode",
     connection:"binary_sensor.slzb_ultima3_internet", mode:"sensor.slzb_ultima3_connection_mode",
     channel:"sensor.slzb_ultima3_firmware_channel",
-    radios:[["Zigbee coordinator","sensor.slzb_ultima3_zigbee_type_2"]],
     core_update:"update.slzb_ultima3_core_firmware", core_restart:"button.slzb_ultima3_core_restart",
-    otbr_update:"update.slzb_ultima3_zigbee_firmware", otbr_restart:"button.slzb_ultima3_zigbee_opnieuw_opstarten",
-    zigbee_update:"update.slzb_ultima3_zigbee_firmware_2", zigbee_restart:"button.slzb_ultima3_zigbee_opnieuw_opstarten_2",
-    zwave_restart:"button.slzb_ultima3_zigbee_opnieuw_opstarten_3"
+    radios:[
+      {mode:"Zigbee Coordinator",sensor:"sensor.slzb_ultima3_zigbee_type_2",update:"update.slzb_ultima3_zigbee_firmware_2",restart:"button.slzb_ultima3_zigbee_opnieuw_opstarten_2"},
+      {mode:"Thread + OTBR",update:"update.slzb_ultima3_zigbee_firmware",restart:"button.slzb_ultima3_zigbee_opnieuw_opstarten"},
+      {mode:"Z-Wave",restart:"button.slzb_ultima3_zigbee_opnieuw_opstarten_3"}
+    ]
   }
 };
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -121,25 +127,42 @@ class SmlightMultiCard extends HTMLElement {
     return `<div class="row"><ha-icon icon="mdi:${esc(icons[label] || "information-outline")}"></ha-icon><div><span class="label">${esc(label || display)}</span><span class="value">${esc(value)}</span></div></div>`;
   }
 
-  _firmwareRow(label, updateId, restartId, t) {
+  _firmwareRow(label, updateId, restartId, t, temperatureId=null, isCore=false) {
     const st = this._state(updateId);
-    if (!st && !restartId) return "";
+    const temp = this._state(temperatureId);
+    if (!st && !restartId && !temp) return "";
     let status = t.notConfigured;
     let version = "";
     if (st) {
       const state = String(st.state).toLowerCase();
       status = state === "on" ? t.update : state === "off" ? t.current : state === "installing" ? t.installing : st.state;
-      version = st.attributes?.installed_version ? ` · ${st.attributes.installed_version}` : "";
+      version = st.attributes?.installed_version ? st.attributes.installed_version : "";
       if (state === "on" && st.attributes?.latest_version && st.attributes.latest_version !== st.attributes?.installed_version) {
-        version += ` → ${st.attributes.latest_version}`;
+        version += (version ? " → " : "") + st.attributes.latest_version;
       }
     }
     const updateButton = st && String(st.state).toLowerCase() === "on"
-      ? `<button data-action="update" data-entity="${esc(updateId)}">${esc(t.update)}</button>` : "";
+      ? `<button data-action="update" data-entity="${esc(updateId)}">${esc(t.updateAction)}</button>` : "";
     const restartButton = restartId && this._state(restartId)
       ? `<button class="secondary" data-action="restart" data-entity="${esc(restartId)}" data-label="${esc(label)}">${esc(t.restart)}</button>` : "";
-    const icon = label===t.core ? "cpu-64-bit" : label===t.otbr ? "access-point-network" : label===t.zigbee ? "zigbee" : "access-point";
-    return `<div class="firmware-row"><ha-icon class="radio-symbol" icon="mdi:${icon}"></ha-icon><div class="radio-copy"><strong>${esc(label)}</strong><small>${esc(status + version)}</small></div><div class="actions">${updateButton}${restartButton}</div></div>`;
+    const tempHtml = temp && !["unknown","unavailable","none"].includes(String(temp.state).toLowerCase())
+      ? `<span class="detail"><ha-icon icon="mdi:thermometer"></ha-icon>${esc(temp.state)} ${esc(temp.attributes?.unit_of_measurement || "°C")}</span>` : "";
+    const versionHtml = version ? `<span class="detail"><ha-icon icon="mdi:tag-outline"></ha-icon>${esc(version)}</span>` : "";
+    const statusHtml = st ? `<span class="detail"><ha-icon icon="mdi:progress-check"></ha-icon>${esc(status)}</span>` : "";
+    const icon = isCore ? "cpu-64-bit" : label.includes("Thread") ? "access-point-network" : label.includes("Z-Wave") ? "waves" : "zigbee";
+    return `<section class="firmware-card ${isCore?"core-card":"radio-card"}"><div class="section-title"><ha-icon class="radio-symbol" icon="mdi:${icon}"></ha-icon><strong>${esc(label)}</strong></div><div class="details">${statusHtml}${versionHtml}${tempHtml}</div><div class="actions">${updateButton}${restartButton}</div></section>`;
+  }
+
+  _radioSection(radio,index,t) {
+    if (!radio || !radio.mode) return "";
+    const label = radio.mode;
+    const isZwave = label === "Z-Wave";
+    const update = radio.update || null;
+    const restart = radio.restart || null;
+    const temperature = radio.temperature || null;
+    // Z-Wave firmware management is not exposed by the current SMLIGHT integration profile.
+    if (isZwave) return this._firmwareRow(label,null,restart,t,null,false);
+    return this._firmwareRow(label,update,restart,t,temperature,false);
   }
 
   _toggleControl(entityId,label,icon,invert=false) {
@@ -158,23 +181,23 @@ class SmlightMultiCard extends HTMLElement {
     const connection = e.connection || this._findEntity(["connection"],["internet","connection","online"]);
     const mode = e.mode || this._findEntity(["mode"],["connection mode","mode"]);
     const channel = e.channel || this._findEntity(["channel"],["firmware channel","channel"]);
-    const temperature = e.temperature || this._findEntity(["temperature"],["temperature","temp"]);
-    const radios = (profile.radios || []).map(([label,id]) => [
-      label, this._config.entities?.[slug(label)] || id
-    ]).filter(([,id]) => this._state(id));
+    const coreTemperature = e.core_temperature || this._findEntity(["core_temperature"],["core temperature","temperature core"]);
+    const configuredRadios = Array.isArray(this._config.radios) ? this._config.radios : [];
+    const radioConfigs = [0,1,2].map(index => {
+      const defaults = profile.radios?.[index] || {};
+      const custom = configuredRadios[index] || {};
+      return {...defaults,...custom};
+    }).filter(radio => radio.mode && RADIO_MODES.includes(radio.mode));
     const model = MODELS.includes(this._config.model) ? this._config.model : (this._config.model === "auto" ? "SMLIGHT coordinator" : this._config.model);
     const rows = [
       this._entityRow(t.connection, connection, "connection"),
       this._entityRow(t.mode, mode),
       this._entityRow(t.channel, channel),
-      this._entityRow(t.temperature, temperature),
-      this._config.show_radio ? radios.map(([label,id]) => this._entityRow(label,id)).join("") : ""
+      this._config.show_radio ? (profile.radios || []).map((radio,index) => this._entityRow(radio.mode, radio.sensor)).join("") : ""
     ].join("");
     const firmware = this._config.show_firmware ? [
-      this._firmwareRow(t.core,e.core_update,e.core_restart,t),
-      this._firmwareRow(t.otbr,e.otbr_update,e.otbr_restart,t),
-      this._firmwareRow(t.zigbee,e.zigbee_update,e.zigbee_restart,t),
-      this._firmwareRow(t.zwave,e.zwave_update,e.zwave_restart,t)
+      this._firmwareRow(t.core,e.core_update,e.core_restart,t,coreTemperature,true),
+      ...radioConfigs.map((radio,index) => this._radioSection(radio,index,t))
     ].join("") : "";
     const memory = this._entityRow(t.memory,e.ram);
     const toggles = [this._toggleControl(e.leds,t.leds,"led-on",true),this._toggleControl(e.night,t.night,"weather-night",false)].join("");
@@ -191,7 +214,7 @@ class SmlightMultiCard extends HTMLElement {
         .row{display:flex;align-items:center;gap:8px;min-width:0}.row ha-icon{--mdc-icon-size:20px;color:var(--primary-color);flex:0 0 auto}.row>div{display:flex;flex-direction:column;gap:3px;min-width:0}
         .label,small{font-size:12px;color:var(--secondary-text-color)}
         .value{font-size:14px;overflow-wrap:anywhere}
-        h3{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;margin:16px 0 7px}h3 ha-icon{--mdc-icon-size:17px;color:var(--primary-color)}.toggle-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.toggle-control{display:flex;align-items:center;gap:8px;width:100%;padding:10px;border:1px solid var(--divider-color);border-radius:10px;background:var(--ha-card-background,var(--card-background-color));color:var(--primary-text-color);text-align:left;cursor:pointer}.toggle-control>ha-icon{--mdc-icon-size:21px;color:var(--secondary-text-color)}.toggle-control.active{border-color:var(--primary-color);background:var(--secondary-background-color)}.toggle-control.active>ha-icon{color:var(--primary-color)}.toggle-control>span{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}.toggle-control strong{font-size:12px}.toggle-control small{font-size:11px;color:var(--secondary-text-color)}.switch-track{width:28px;height:16px;border-radius:20px;background:var(--disabled-text-color);padding:2px;box-sizing:border-box;flex:0 0 auto}.switch-track i{display:block;width:12px;height:12px;border-radius:50%;background:white;transition:transform .15s}.toggle-control.active .switch-track{background:var(--primary-color)}.toggle-control.active .switch-track i{transform:translateX(12px)}
+        .firmware-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;padding:11px 0;border-top:1px solid var(--divider-color)}.section-title{display:flex;align-items:center;gap:8px;min-width:0}.section-title strong{font-size:13px}.details{display:flex;flex-wrap:wrap;gap:6px 12px;grid-column:1/-1}.detail{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--secondary-text-color)}.detail ha-icon{--mdc-icon-size:15px}.firmware-card .actions{grid-column:2;grid-row:1;align-self:center}h3{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;margin:16px 0 7px}h3 ha-icon{--mdc-icon-size:17px;color:var(--primary-color)}.toggle-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.toggle-control{display:flex;align-items:center;gap:8px;width:100%;padding:10px;border:1px solid var(--divider-color);border-radius:10px;background:var(--ha-card-background,var(--card-background-color));color:var(--primary-text-color);text-align:left;cursor:pointer}.toggle-control>ha-icon{--mdc-icon-size:21px;color:var(--secondary-text-color)}.toggle-control.active{border-color:var(--primary-color);background:var(--secondary-background-color)}.toggle-control.active>ha-icon{color:var(--primary-color)}.toggle-control>span{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}.toggle-control strong{font-size:12px}.toggle-control small{font-size:11px;color:var(--secondary-text-color)}.switch-track{width:28px;height:16px;border-radius:20px;background:var(--disabled-text-color);padding:2px;box-sizing:border-box;flex:0 0 auto}.switch-track i{display:block;width:12px;height:12px;border-radius:50%;background:white;transition:transform .15s}.toggle-control.active .switch-track{background:var(--primary-color)}.toggle-control.active .switch-track i{transform:translateX(12px)}
         .firmware-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--divider-color)}
         .firmware-row .radio-copy{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}.radio-symbol{--mdc-icon-size:20px;color:var(--primary-color);flex:0 0 auto}
         .firmware-row strong{font-size:13px}.firmware-row small{overflow-wrap:anywhere}
@@ -258,11 +281,19 @@ class SmlightMultiCardEditor extends HTMLElement {
     if (form) form.hass = hass;
   }
   setConfig(config) {
+    const radios = Array.isArray(config.radios) ? config.radios : [];
     this._config = {...config, ...config.entities};
+    radios.forEach((radio,index)=>{
+      const n=index+1;
+      this._config[`radio${n}_mode`]=radio.mode || "";
+      this._config[`radio${n}_update`]=radio.update || "";
+      this._config[`radio${n}_restart`]=radio.restart || "";
+      this._config[`radio${n}_temperature`]=radio.temperature || "";
+    });
     this._render();
   }
   _schema() {
-    return [
+    const fields=[
       {name:"title",label:"Card title",selector:{text:{}}},
       {name:"subtitle",label:"Subtitle",selector:{text:{}}},
       {name:"model",label:"Device model",selector:{select:{mode:"dropdown",options:[
@@ -273,11 +304,17 @@ class SmlightMultiCardEditor extends HTMLElement {
       {name:"show_firmware",label:"Show firmware section",selector:{boolean:{}}},
       {name:"show_radio",label:"Show radio information",selector:{boolean:{}}},
       {name:"confirm_actions",label:"Confirm restart actions",selector:{boolean:{}}},
-      ...["connection","mode","channel","temperature","ram","leds","night","core_update","core_restart","zigbee_update","zigbee_restart","otbr_update","otbr_restart","zwave_restart"].map(name=>({
-        name,label:name.replaceAll("_"," ").replace(/\\b\\w/g,c=>c.toUpperCase()),
-        selector:{entity:{}}
+      ...["connection","mode","channel","core_temperature","ram","leds","night","core_update","core_restart"].map(name=>({
+        name,label:name.replaceAll("_"," ").replace(/\\b\\w/g,c=>c.toUpperCase()),selector:{entity:{}}
       }))
     ];
+    for(let i=1;i<=3;i++){
+      fields.push({name:`radio${i}_mode`,label:`Radio ${i} mode`,selector:{select:{mode:"dropdown",options:RADIO_MODES.map(value=>({label:value,value}))}}});
+      for(const field of ["update","restart","temperature"]){
+        fields.push({name:`radio${i}_${field}`,label:`Radio ${i} ${field}`,selector:{entity:{}}});
+      }
+    }
+    return fields;
   }
   _render() {
     if (!this.shadowRoot) return;
@@ -292,19 +329,27 @@ class SmlightMultiCardEditor extends HTMLElement {
       show_firmware:this._config.show_firmware !== false,
       show_radio:this._config.show_radio !== false,
       confirm_actions:this._config.confirm_actions !== false,
-      ...this._config.entities
+      ...this._config.entities,
+      ...Object.fromEntries(["connection","mode","channel","core_temperature","ram","leds","night","core_update","core_restart"].map(key=>[key,this._config[key] || this._config.entities?.[key] || ""])),
+      ...Object.fromEntries(Array.from({length:3},(_,i)=>{const n=i+1;return [[`radio${n}_mode`,this._config[`radio${n}_mode`] || ""],[`radio${n}_update`,this._config[`radio${n}_update`] || ""],[`radio${n}_restart`,this._config[`radio${n}_restart`] || ""],[`radio${n}_temperature`,this._config[`radio${n}_temperature`] || ""]]}).flat())
     };
     form.schema=this._schema();
     form.addEventListener("value-changed",ev=>{
       ev.stopPropagation();
       const value=ev.detail.value || {};
-      const {connection,mode,channel,temperature,ram,leds,night,core_update,core_restart,zigbee_update,zigbee_restart,otbr_update,otbr_restart,zwave_restart,...base}=value;
-      const entities={connection,mode,channel,temperature,ram,leds,night,core_update,core_restart,zigbee_update,zigbee_restart,otbr_update,otbr_restart,zwave_restart};
-      Object.keys(entities).forEach(key=>{if(!entities[key]) delete entities[key];});
-      const config={...this._config,...base,entities};
+      const entityKeys=["connection","mode","channel","core_temperature","ram","leds","night","core_update","core_restart"];
+      const entities=Object.fromEntries(entityKeys.filter(key=>value[key]).map(key=>[key,value[key]]));
+      const radios=Array.from({length:3},(_,i)=>{
+        const n=i+1;
+        return {mode:value[`radio${n}_mode`] || "",update:value[`radio${n}_update`] || "",restart:value[`radio${n}_restart`] || "",temperature:value[`radio${n}_temperature`] || ""};
+      }).filter(radio=>radio.mode);
+      const base={...value};
+      entityKeys.forEach(key=>delete base[key]);
+      for(let i=1;i<=3;i++) for(const key of ["mode","update","restart","temperature"]) delete base[`radio${i}_${key}`];
+      const config={...base,entities,radios};
       this._config=config;
       this.dispatchEvent(new CustomEvent("config-changed",{detail:{config},bubbles:true,composed:true}));
-    });
+    });;
   }
 }
 if (!customElements.get("smlight-multi-card-editor")) customElements.define("smlight-multi-card-editor",SmlightMultiCardEditor);
