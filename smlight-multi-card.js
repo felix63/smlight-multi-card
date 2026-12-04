@@ -3,19 +3,19 @@
  * Supports SLZB-06, SLZB-MR1 and SLZB-Ultima3.
  * Independent community project; see README for attribution and license.
  */
-const VERSION = "0.3.0";
+const VERSION = "0.4.0";
 const MODELS = ["SLZB-06", "SLZB-MR1", "SLZB-Ultima3"];
 const TEXT = {
   en: {
-    connected:"Connected", connection:"Connection", mode:"Mode", channel:"Firmware channel", radio:"Radio", radios:"Radios",
+    connected:"Connected", connection:"Connection", mode:"Mode", channel:"Firmware channel", radio:"Radio", radios:"Radios", temperature:"Temperature",
     firmware:"Firmware", core:"Core", zigbee:"Zigbee", zwave:"Z-Wave", otbr:"OpenThread Border Router", disconnected:"Disconnected",
     update:"Update available", current:"Up to date", installing:"Installing", memory:"RAM usage", leds:"LEDs", night:"LED night mode", on:"On", off:"Off", updateAction:"Update",
     unavailable:"Unavailable", notConfigured:"Not configured", restart:"Restart",
     confirm:"Tap again to confirm", sent:"Command sent", noEntities:"No matching entities found",
-    settings:"Configure entity IDs in the card YAML to show additional details."
+    settings:"Configure entity IDs in the visual editor or card YAML to show additional details."
   },
   nl: {
-    connected:"Verbonden", connection:"Verbinding", mode:"Modus", channel:"Firmwarekanaal", radio:"Radio", radios:"Radios",
+    connected:"Verbonden", connection:"Verbinding", mode:"Modus", channel:"Firmwarekanaal", radio:"Radio", radios:"Radios", temperature:"Temperatuur",
     firmware:"Firmware", core:"Core", zigbee:"Zigbee", zwave:"Z-Wave", otbr:"OpenThread Border Router", disconnected:"Niet verbonden",
     update:"Update beschikbaar", current:"Actueel", installing:"Installeren", memory:"RAM-gebruik", leds:"LEDs", night:"LED-nachtmodus", on:"Aan", off:"Uit", updateAction:"Bijwerken",
     unavailable:"Niet beschikbaar", notConfigured:"Niet ingesteld", restart:"Herstarten",
@@ -98,7 +98,8 @@ class SmlightMultiCard extends HTMLElement {
     // Best-effort discovery only. Explicit entity mapping in YAML always takes priority.
     const states = Object.entries(this._hass?.states || {});
     const wanted = hints.map(x => x.toLowerCase());
-    const prefix = String(this._config.entity_prefix || "").toLowerCase();
+    const modelPrefixes = {"SLZB-06":"slzb_06","SLZB-MR1":"slzb_mr1","SLZB-Ultima3":"slzb_ultima3"};
+    const prefix = String(this._config.entity_prefix || modelPrefixes[this._config.model] || "").toLowerCase();
     const candidates = states.filter(([id, st]) => {
       const hay = (id + " " + (st.attributes?.friendly_name || "")).toLowerCase();
       return (!prefix || hay.includes(prefix)) && wanted.some(h => hay.includes(h));
@@ -116,7 +117,7 @@ class SmlightMultiCard extends HTMLElement {
       ? (["on","connected","online"].includes(String(raw).toLowerCase()) ? TEXT[langFor(this._hass)].connected : TEXT[langFor(this._hass)].disconnected)
       : String(raw) + (unit ? " " + unit : "");
     const display = st.attributes?.friendly_name || label;
-    const icons = {Connection:"lan-connect",Verbinding:"lan-connect",Mode:"swap-horizontal",Modus:"swap-horizontal","Firmware channel":"update",Firmwarekanaal:"update",Radio:"radio-tower",Memory:"memory","RAM usage":"memory","RAM-gebruik":"memory","Zigbee router":"zigbee","Zigbee coordinator":"zigbee"};
+    const icons = {Temperature:"thermometer",Temperatuur:"thermometer",Connection:"lan-connect",Verbinding:"lan-connect",Mode:"swap-horizontal",Modus:"swap-horizontal","Firmware channel":"update",Firmwarekanaal:"update",Radio:"radio-tower",Memory:"memory","RAM usage":"memory","RAM-gebruik":"memory","Zigbee router":"zigbee","Zigbee coordinator":"zigbee"};
     return `<div class="row"><ha-icon icon="mdi:${esc(icons[label] || "information-outline")}"></ha-icon><div><span class="label">${esc(label || display)}</span><span class="value">${esc(value)}</span></div></div>`;
   }
 
@@ -157,6 +158,7 @@ class SmlightMultiCard extends HTMLElement {
     const connection = e.connection || this._findEntity(["connection"],["internet","connection","online"]);
     const mode = e.mode || this._findEntity(["mode"],["connection mode","mode"]);
     const channel = e.channel || this._findEntity(["channel"],["firmware channel","channel"]);
+    const temperature = e.temperature || this._findEntity(["temperature"],["temperature","temp"]);
     const radios = (profile.radios || []).map(([label,id]) => [
       label, this._config.entities?.[slug(label)] || id
     ]).filter(([,id]) => this._state(id));
@@ -165,6 +167,7 @@ class SmlightMultiCard extends HTMLElement {
       this._entityRow(t.connection, connection, "connection"),
       this._entityRow(t.mode, mode),
       this._entityRow(t.channel, channel),
+      this._entityRow(t.temperature, temperature),
       this._config.show_radio ? radios.map(([label,id]) => this._entityRow(label,id)).join("") : ""
     ].join("");
     const firmware = this._config.show_firmware ? [
@@ -203,7 +206,7 @@ class SmlightMultiCard extends HTMLElement {
         ${rows ? `<div class="rows">${rows}</div>` : ""}
         ${memory ? `<h3><ha-icon icon="mdi:memory"></ha-icon>${esc(t.memory)}</h3><div class="rows">${memory}</div>` : ""}
         ${toggles ? `<h3><ha-icon icon="mdi:lightbulb-group-outline"></ha-icon>${esc(t.leds)}</h3><div class="toggle-grid">${toggles}</div>` : ""}
-        ${firmware ? `<h3><ha-icon icon="mdi:radio-tower"></ha-icon>${esc(t.radios)}</h3>${firmware}` : ""}
+        ${firmware ? `<h3><ha-icon icon="mdi:radio-tower"></ha-icon>${esc(t.firmware)}</h3>${firmware}` : ""}
         ${!hasContent ? `<div class="empty">${esc(t.noEntities)}<br>${esc(t.settings)}</div>` : ""}
       </ha-card>`;
     if (html !== this._lastHtml) {
@@ -240,6 +243,71 @@ class SmlightMultiCard extends HTMLElement {
   static getConfigElement() { return document.createElement("smlight-multi-card-editor"); }
   static getStubConfig() { return {name:"SMLIGHT",model:"auto",entities:{}}; }
 }
+
+
+class SmlightMultiCardEditor extends HTMLElement {
+  constructor() {
+    super();
+    this.attachShadow({mode:"open"});
+    this._config = {};
+    this._hass = null;
+  }
+  set hass(hass) {
+    this._hass = hass;
+    const form = this.shadowRoot?.querySelector("ha-form");
+    if (form) form.hass = hass;
+  }
+  setConfig(config) {
+    this._config = {...config, ...config.entities};
+    this._render();
+  }
+  _schema() {
+    return [
+      {name:"title",label:"Card title",selector:{text:{}}},
+      {name:"subtitle",label:"Subtitle",selector:{text:{}}},
+      {name:"model",label:"Device model",selector:{select:{mode:"dropdown",options:[
+        {label:"Automatic",value:"auto"},{label:"SLZB-06",value:"SLZB-06"},
+        {label:"SLZB-MR1",value:"SLZB-MR1"},{label:"SLZB-Ultima3",value:"SLZB-Ultima3"}
+      ]}}},
+      {name:"show_image",label:"Show product image",selector:{boolean:{}}},
+      {name:"show_firmware",label:"Show firmware section",selector:{boolean:{}}},
+      {name:"show_radio",label:"Show radio information",selector:{boolean:{}}},
+      {name:"confirm_actions",label:"Confirm restart actions",selector:{boolean:{}}},
+      ...["connection","mode","channel","temperature","ram","leds","night","core_update","core_restart","zigbee_update","zigbee_restart","otbr_update","otbr_restart","zwave_restart"].map(name=>({
+        name,label:name.replaceAll("_"," ").replace(/\\b\\w/g,c=>c.toUpperCase()),
+        selector:{entity:{}}
+      }))
+    ];
+  }
+  _render() {
+    if (!this.shadowRoot) return;
+    this.shadowRoot.innerHTML = '<style>:host{display:block} ha-form{display:block}</style><ha-form></ha-form>';
+    const form=this.shadowRoot.querySelector("ha-form");
+    form.hass=this._hass;
+    form.data={
+      title:this._config.title ?? this._config.name ?? "SMLIGHT",
+      subtitle:this._config.subtitle ?? "",
+      model:this._config.model ?? "auto",
+      show_image:this._config.show_image !== false,
+      show_firmware:this._config.show_firmware !== false,
+      show_radio:this._config.show_radio !== false,
+      confirm_actions:this._config.confirm_actions !== false,
+      ...this._config.entities
+    };
+    form.schema=this._schema();
+    form.addEventListener("value-changed",ev=>{
+      ev.stopPropagation();
+      const value=ev.detail.value || {};
+      const {connection,mode,channel,temperature,ram,leds,night,core_update,core_restart,zigbee_update,zigbee_restart,otbr_update,otbr_restart,zwave_restart,...base}=value;
+      const entities={connection,mode,channel,temperature,ram,leds,night,core_update,core_restart,zigbee_update,zigbee_restart,otbr_update,otbr_restart,zwave_restart};
+      Object.keys(entities).forEach(key=>{if(!entities[key]) delete entities[key];});
+      const config={...this._config,...base,entities};
+      this._config=config;
+      this.dispatchEvent(new CustomEvent("config-changed",{detail:{config},bubbles:true,composed:true}));
+    });
+  }
+}
+if (!customElements.get("smlight-multi-card-editor")) customElements.define("smlight-multi-card-editor",SmlightMultiCardEditor);
 
 if (!customElements.get("smlight-multi-card")) customElements.define("smlight-multi-card",SmlightMultiCard);
 window.customCards = window.customCards || [];
