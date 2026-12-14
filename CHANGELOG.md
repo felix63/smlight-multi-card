@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.11.24
+- Use the selected radio firmware update entity's `installed_version` and `available_version` attributes as the source of truth for the displayed firmware versions and update detection.
+
 ## 0.11.23
 - Show radio firmware details in the order installed version, temperature, and available update version; omit the redundant “Up to date” status for radio rows.
 - Prefer the configured dedicated radio firmware-version sensor over the update entity's installed_version attribute, and use that version when checking whether an update is available.
