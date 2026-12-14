@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.11.3
+- Fixed visual-editor radio groups so their fields are flattened and saved correctly.
+- Clear radio overrides when the selected model or SMLIGHT device changes.
+- Added device-aware automatic model and entity discovery, restricted to the selected SMLIGHT device.
+- Removed installation-specific entity IDs from built-in model profiles.
+
 ## 0.11.2
 - Embed the three device PNGs in the card module so HACS installs the images together with the JavaScript file.
 
