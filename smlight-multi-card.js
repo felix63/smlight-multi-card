@@ -3,7 +3,7 @@
  * Supports SLZB-06, SLZB-MR1 and SLZB-Ultima3.
  * Independent community project; see README for attribution and license.
  */
-const VERSION = "0.11.22";
+const VERSION = "0.11.23";
 const MODELS = ["SLZB-06", "SLZB-MR1", "SLZB-Ultima3"];
 const TEXT = {
   en: {
@@ -160,7 +160,12 @@ class SmlightMultiCard extends HTMLElement {
       }
     }
     const availableVersion = !isCore && st?.attributes?.available_version != null ? String(st.attributes.available_version) : "";
-    const installedVersion = !isCore && st?.attributes?.installed_version != null ? String(st.attributes.installed_version) : "";
+    const versionEntity = this._state(versionId);
+    const externalVersion = !unavailable(versionEntity) ? String(versionEntity.state) : "";
+    // Prefer the dedicated radio firmware-version sensor over the update
+    // entity's installed_version attribute, which may describe another build.
+    const displayedVersion = externalVersion || version;
+    const installedVersion = !isCore ? (externalVersion || (st?.attributes?.installed_version != null ? String(st.attributes.installed_version) : "")) : "";
     const newerVersionAvailable = Boolean(availableVersion && installedVersion && compareVersions(availableVersion,installedVersion)>0);
     if(newerVersionAvailable && String(st?.state).toLowerCase()!=="installing") status=t.update;
     const updateButton = st && (String(st.state).toLowerCase() === "on" || newerVersionAvailable)
@@ -169,12 +174,10 @@ class SmlightMultiCard extends HTMLElement {
       ? `<button class="secondary" data-action="restart" data-entity="${esc(restartId)}" data-label="${esc(label)}">${esc(t.restart)}</button>` : "";
     const tempHtml = temp
       ? `<span class="detail"><ha-icon icon="mdi:thermometer"></ha-icon>${esc(temp.state)} ${esc(temp.attributes?.unit_of_measurement || "°C")}</span>` : "";
-    const versionEntity = this._state(versionId);
-    const externalVersion = !unavailable(versionEntity) ? versionEntity.state : "";
-    const versionHtml = version || externalVersion ? `<span class="detail"><ha-icon icon="mdi:tag-outline"></ha-icon>${esc(version || externalVersion)}</span>` : "";
+    const versionHtml = displayedVersion ? `<span class="detail"><ha-icon icon="mdi:tag-outline"></ha-icon>${esc(displayedVersion)}</span>` : "";
     const newVersionHtml = newerVersionAvailable
-      ? `<span class="detail new-version">new version: ${esc(availableVersion)}</span>` : "";
-    const statusHtml = st ? `<span class="detail"><ha-icon icon="mdi:progress-check"></ha-icon>${esc(status)}</span>` : "";
+      ? `<span class="detail new-version">${esc(t.update)}: ${esc(availableVersion)}</span>` : "";
+    const statusHtml = isCore && st ? `<span class="detail"><ha-icon icon="mdi:progress-check"></ha-icon>${esc(status)}</span>` : "";
     const icon = isCore ? "chip" : label === "Z-Wave" ? "z-wave" : label.startsWith("Thread") ? "matter" : "zigbee";
     return `<section class="firmware-card ${isCore?"core-card":"radio-card"}"><div class="section-title"><ha-icon class="radio-symbol" icon="mdi:${icon}"></ha-icon><strong>${esc(label)}</strong></div><div class="details">${statusHtml}${versionHtml}${tempHtml}${newVersionHtml}</div><div class="actions">${updateButton}${restartButton}</div></section>`;
   }
