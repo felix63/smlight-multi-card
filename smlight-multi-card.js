@@ -3,7 +3,7 @@
  * Supports SLZB-06, SLZB-MR1 and SLZB-Ultima3.
  * Independent community project; see README for attribution and license.
  */
-const VERSION = "0.11.10";
+const VERSION = "0.11.11";
 const MODELS = ["SLZB-06", "SLZB-MR1", "SLZB-Ultima3"];
 const TEXT = {
   en: {
@@ -90,13 +90,6 @@ class SmlightMultiCard extends HTMLElement {
     if(this._config.device_id) return this._config.device_id;
     const devices=this._smlightDevices();
     return devices.length===1 ? devices[0].id : null;
-  }
-  _deviceEntityIds(deviceId) {
-    if(!deviceId) return [];
-    return Object.entries(this._hass?.entities || {})
-      .filter(([,entity])=>entity?.platform==="smlight" && entity?.device_id===deviceId)
-      .map(([entityId])=>entityId)
-      .sort((a,b)=>a.localeCompare(b));
   }
   _detectedModel() {
     if(this._config.model!=="auto") return this._config.model;
@@ -401,6 +394,14 @@ class SmlightMultiCardEditor extends HTMLElement {
     // are populated in the visual editor.
     this._render();
   }
+  _deviceEntityIds(deviceId) {
+    if(!deviceId) return [];
+    return Object.entries(this._hass?.entities || {})
+      .filter(([,entity])=>entity?.platform==="smlight" && entity?.device_id===deviceId)
+      .map(([entityId])=>entityId)
+      .sort((a,b)=>a.localeCompare(b));
+  }
+
   _smlightDevices() {
     const entities=this._hass?.entities || {};
     const devices=this._hass?.devices || {};
