@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.23
+- Show radio firmware details in the order installed version, temperature, and available update version; omit the redundant “Up to date” status for radio rows.
+- Prefer the configured dedicated radio firmware-version sensor over the update entity's installed_version attribute, and use that version when checking whether an update is available.
+
 ## 0.11.22
 - Fix a render-time ReferenceError in firmware rows by calculating firmware update availability before rendering the update button. Prevents the card section from disappearing.
 
