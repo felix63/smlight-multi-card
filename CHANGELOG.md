@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.11.17
+- Remove the per-radio firmware-version entity fields from the visual editor while retaining existing configured version entities in the card configuration.
+
 ## 0.11.16
 - Automatically detect the Dutch-named Zigbee chip temperature entity (zigbee_chip_temperatuur) for Radio 1.
 - Reuse the shared Zigbee chip temperature sensor for Radio 2 when no separate Radio 2 temperature sensor is available; prefer a dedicated Radio 2 sensor when present.
