@@ -290,7 +290,10 @@ class SmlightMultiCard extends HTMLElement {
     const radioConfigs = [0,1,2].map(index => {
       const defaults = profile.radios?.[index] || {};
       const custom = configuredRadios[index] || {};
-      return {mode:custom.mode || defaults.mode,update:custom.update || defaults.update,version:custom.version || defaults.version,restart:custom.restart || defaults.restart,temperature:custom.temperature || defaults.temperature,sensor:custom.sensor || defaults.sensor};
+      const updateHint=index===0 ? "zigbee firmware" : index===1 ? "zigbee firmware 2" : "zigbee firmware 3";
+      const temperatureHint=index===0 ? "zigbee chip temperature" : index===1 ? "zigbee chip temperature 2" : "zigbee chip temperature 3";
+      const restartHint=index===0 ? "zigbee restart" : index===1 ? "zigbee restart 2" : "zigbee restart 3";
+      return {mode:custom.mode || defaults.mode,update:custom.update || defaults.update || this._findEntity([], [updateHint]),version:custom.version || defaults.version,restart:custom.restart || defaults.restart || this._findEntity([], [restartHint]),temperature:custom.temperature || defaults.temperature || this._findEntity([], [temperatureHint]),sensor:custom.sensor || defaults.sensor};
     }).filter(radio => radio.mode && RADIO_MODES.includes(radio.mode));
     const model = MODELS.includes(detectedModel) ? detectedModel : (this._config.model === "auto" ? "SMLIGHT coordinator" : this._config.model);
     const areaName=this._deviceAreaName([e.core_update,e.connection,e.mode,e.channel,e.ram,e.leds,e.ambilight,e.ir_receiver,...radioConfigs.map(r=>r.update)]);
@@ -411,6 +414,7 @@ class SmlightMultiCardEditor extends HTMLElement {
     this._render();
   }
   _schema(model=this._config.model) {
+    if(model==="auto") model=this._detectedModel();
     const fields=[
       {name:"title",label:"Card title",selector:{text:{}}},
       {name:"model",label:"Device model",selector:{select:{mode:"dropdown",options:[
@@ -471,7 +475,7 @@ class SmlightMultiCardEditor extends HTMLElement {
         for(let i=1;i<=3;i++) for(const key of ["mode","update","version","restart","temperature"]) delete preserved[`radio${i}_${key}`];
         const config={...preserved,...base,type:"custom:smlight-multi-card",entities,radios};
         this._config=config;
-        if(modelChanged) {
+        if(modelChanged || deviceChanged) {
           form.schema=this._schema(value.model);
           this._schemaModel=value.model;
         }
