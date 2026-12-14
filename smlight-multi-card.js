@@ -3,7 +3,7 @@
  * Supports SLZB-06, SLZB-MR1 and SLZB-Ultima3.
  * Independent community project; see README for attribution and license.
  */
-const VERSION = "0.11.25";
+const VERSION = "0.11.26";
 const MODELS = ["SLZB-06", "SLZB-MR1", "SLZB-Ultima3"];
 const TEXT = {
   en: {
@@ -147,7 +147,9 @@ class SmlightMultiCard extends HTMLElement {
     const tempEntity = this._state(temperatureId);
     const temp = unavailable(tempEntity) ? null : tempEntity;
     const restartEntity = this._state(restartId);
-    const restartAvailable = !unavailable(restartEntity);
+    // Button entities commonly have state "unknown" because pressing them is an action,
+    // not a persistent on/off state. Treat them as available unless HA marks them unavailable.
+    const restartAvailable = Boolean(restartId && restartEntity && String(restartEntity.state).toLowerCase() !== "unavailable");
     if (!st && !restartAvailable && !temp && !versionId && !isCore) return "";
     let status = t.notConfigured;
     let version = "";
