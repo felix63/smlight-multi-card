@@ -410,12 +410,55 @@ class SmlightMultiCardEditor extends HTMLElement {
     const devices=this._smlightDevices();
     return devices.length===1 ? devices[0].id : null;
   }
-  _detectedModel() {
-    if(this._config.model!=="auto") return this._config.model;
-    const id=this._selectedDeviceId();
-    const device=id ? this._hass?.devices?.[id] : null;
+  _modelForDevice(deviceId) {
+    const device=deviceId ? this._hass?.devices?.[deviceId] : null;
     const model=String(device?.model || "");
-    return MODELS.find(value=>model.toLowerCase().includes(value.toLowerCase())) || "auto";
+    return MODELS.find(value=>model.toLowerCase().includes(value.toLowerCase())) || null;
+  }
+  _detectedModel() {
+    return this._modelForDevice(this._selectedDeviceId()) || this._config.model || "auto";
+  }
+  _deviceEntity(deviceId,hints=[]) {
+    if(!deviceId) return "";
+    const entities=this._hass?.entities || {};
+    const states=this._hass?.states || {};
+    const candidates=Object.entries(entities)
+      .filter(([id,entity])=>entity?.platform==="smlight" && entity?.device_id===deviceId)
+      .map(([id])=>({id,hay:(id+" "+(states[id]?.attributes?.friendly_name || "")).toLowerCase()}));
+    for(const hint of hints) {
+      const match=candidates.find(item=>item.hay.includes(hint.toLowerCase()));
+      if(match) return match.id;
+    }
+    return "";
+  }
+  _deviceEntityDefaults(deviceId,model=this._modelForDevice(deviceId)) {
+    const hints={
+      connection:["ethernet connection","ethernet"],
+      connection_wifi:["wifi connection","wifi","internet"],
+      mode:["connection mode","connection type","mode"],
+      channel:["firmware channel","channel"],
+      core_uptime:["core uptime","uptime"],
+      core_temperature:["core chip temperature","core temperature","cpu temperature","core temp"],
+      ram:["ram usage","ram use","memory usage","memory"],
+      leds:["disable leds","led disable","leds"],
+      night:["led night mode","night mode"],
+      core_update:["core firmware update","core firmware"],
+      core_restart:["core restart","restart core"],
+      ambilight:["ambilight"],
+      ir_receiver:["infrared receiver","ir receiver"],
+      ir_emitter:["infrared emitter","ir emitter"]
+    };
+    const result=Object.fromEntries(Object.entries(hints).map(([key,terms])=>[key,this._deviceEntity(deviceId,terms)]));
+    const profile=PROFILES[model] || {};
+    const radios=Array.from({length:3},(_,index)=>{
+      const number=index+1;
+      const updateTerms=number===1?["zigbee firmware update","zigbee firmware"]:["zigbee firmware "+number];
+      const restartTerms=number===1?["zigbee restart"]:["zigbee restart "+number];
+      const temperatureTerms=number===1?["zigbee chip temperature","zigbee temperature"]:["zigbee chip temperature "+number];
+      const defaults=profile.radios?.[index] || {};
+      return {mode:defaults.mode || "",update:this._deviceEntity(deviceId,updateTerms),version:"",restart:this._deviceEntity(deviceId,restartTerms),temperature:this._deviceEntity(deviceId,temperatureTerms)};
+    });
+    return {entities:result,radios};
   }
   setConfig(config) {
     const existingForm=this.shadowRoot?.querySelector("ha-form");
@@ -436,10 +479,11 @@ class SmlightMultiCardEditor extends HTMLElement {
   _schema(model=this._config.model) {
     if(model==="auto") model=this._detectedModel();
     const fields=[
+      {name:"device_id",label:"SMLIGHT device",selector:{device:{filter:{integration:"smlight"}}}},
       {name:"title",label:"Card title",selector:{text:{}}},
-      {name:"model",label:"Device model",selector:{select:{mode:"dropdown",options:[
-        {label:"Automatic",value:"auto"},{label:"SLZB-06",value:"SLZB-06"},
-        {label:"SLZB-MR1",value:"SLZB-MR1"},{label:"SLZB-Ultima3",value:"SLZB-Ultima3"}
+      {name:"model",label:"Detected device model",selector:{select:{mode:"dropdown",options:[
+        {label:"SLZB-06",value:"SLZB-06"},{label:"SLZB-MR1",value:"SLZB-MR1"},
+        {label:"SLZB-Ultima3",value:"SLZB-Ultima3"},{label:"Automatic / unknown",value:"auto"}
       ]}}},
       {type:"expandable",name:"display_options",title:"Display options",icon:"mdi:eye-settings",flatten:true,schema:[
         {name:"show_image",label:"Show device image",selector:{boolean:{}}},
@@ -457,7 +501,6 @@ class SmlightMultiCardEditor extends HTMLElement {
       })),
       {name:"ram_capacity_kb",label:"RAM capacity (kB)",selector:{number:{min:1,max:8192,step:1,mode:"box",unit_of_measurement:"kB"}}}
     ];
-    fields.push({name:"device_id",label:"SMLIGHT device",selector:{device:{filter:{integration:"smlight"}}}});
     const radioCount=model==="SLZB-Ultima3"?3:model==="SLZB-MR1"?2:1;
     for(let i=1;i<=radioCount;i++){
       fields.push({type:"expandable",name:`radio${i}`,title:`Radio ${i}`,icon:"mdi:radio-tower",flatten:true,schema:[
