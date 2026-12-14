@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.11.25
+- Detect MR1 radio restart buttons across device-linked button platforms, not only the SMLIGHT integration platform.
+- Simplify Core firmware details to installed version and temperature, with an available-version notice only when a newer version exists.
+- Use concise `core`, `radio 1`, and `radio 2` names in the temperature history graph legend.
+
 ## 0.11.24
 - Use the selected radio firmware update entity's `installed_version` and `available_version` attributes as the source of truth for the displayed firmware versions and update detection.
 
