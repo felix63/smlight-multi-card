@@ -41,6 +41,16 @@ const PROFILES = {
 };
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const slug = value => String(value ?? "").toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"");
+const compareVersions = (available,installed) => {
+  const parse=value=>String(value ?? "").match(/\\d+/g)?.map(Number) || [];
+  const a=parse(available), b=parse(installed);
+  if(!a.length || !b.length) return String(available ?? "").localeCompare(String(installed ?? ""),undefined,{numeric:true});
+  for(let i=0;i<Math.max(a.length,b.length);i++) {
+    const difference=(a[i] || 0)-(b[i] || 0);
+    if(difference) return difference;
+  }
+  return 0;
+};
 const deviceEntityIds = (hass,deviceId) => !deviceId ? [] : Object.entries(hass?.entities || {}).filter(([,entity])=>entity?.device_id===deviceId).map(([entityId])=>entityId).sort((a,b)=>a.localeCompare(b));
 const langFor = hass => String(hass?.locale?.language || hass?.language || "en").toLowerCase().startsWith("nl") ? "nl" : "en";
 
@@ -149,7 +159,7 @@ class SmlightMultiCard extends HTMLElement {
         version += (version ? " → " : "") + st.attributes.latest_version;
       }
     }
-    const updateButton = st && String(st.state).toLowerCase() === "on"
+    const updateButton = st && (String(st.state).toLowerCase() === "on" || newerVersionAvailable)
       ? `<button data-action="update" data-entity="${esc(updateId)}">${esc(t.update)}</button>` : "";
     const restartButton = restartId && restartAvailable
       ? `<button class="secondary" data-action="restart" data-entity="${esc(restartId)}" data-label="${esc(label)}">${esc(t.restart)}</button>` : "";
@@ -160,7 +170,9 @@ class SmlightMultiCard extends HTMLElement {
     const versionHtml = version || externalVersion ? `<span class="detail"><ha-icon icon="mdi:tag-outline"></ha-icon>${esc(version || externalVersion)}</span>` : "";
     const availableVersion = !isCore && st?.attributes?.available_version != null ? String(st.attributes.available_version) : "";
     const installedVersion = !isCore && st?.attributes?.installed_version != null ? String(st.attributes.installed_version) : "";
-    const newVersionHtml = availableVersion && availableVersion !== installedVersion
+    const newerVersionAvailable = Boolean(availableVersion && installedVersion && compareVersions(availableVersion,installedVersion)>0);
+    if(newerVersionAvailable && String(st?.state).toLowerCase()!=="installing") status=t.update;
+    const newVersionHtml = newerVersionAvailable
       ? `<span class="detail new-version">new version: ${esc(availableVersion)}</span>` : "";
     const statusHtml = st ? `<span class="detail"><ha-icon icon="mdi:progress-check"></ha-icon>${esc(status)}</span>` : "";
     const icon = isCore ? "chip" : label === "Z-Wave" ? "z-wave" : label.startsWith("Thread") ? "matter" : "zigbee";
@@ -500,6 +512,7 @@ class SmlightMultiCardEditor extends HTMLElement {
       ir_emitter:["infrared emitter","ir emitter"]
     };
     const result=Object.fromEntries(Object.entries(hints).map(([key,terms])=>[key,this._deviceEntity(deviceId,terms)]));
+    if(result.core_restart && !result.core_restart.startsWith("button.")) result.core_restart="";
     const profile=PROFILES[model] || {};
     const radios=Array.from({length:3},(_,index)=>{
       const number=index+1;
