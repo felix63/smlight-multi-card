@@ -3,7 +3,7 @@
  * Supports SLZB-06, SLZB-MR1 and SLZB-Ultima3.
  * Independent community project; see README for attribution and license.
  */
-const VERSION = "0.11.13";
+const VERSION = "0.11.14";
 const MODELS = ["SLZB-06", "SLZB-MR1", "SLZB-Ultima3"];
 const TEXT = {
   en: {
@@ -300,10 +300,13 @@ class SmlightMultiCard extends HTMLElement {
     const radioFirmware = this._config.show_radio === false ? "" : radioConfigs.map((radio,index) => this._radioSection(radio,index,t)).join("");
     const firmware = [coreFirmware,radioFirmware].filter(Boolean).join("");
     const memory = this._config.show_ram === false ? "" : this._ramSection(e.ram,this._config.ram_capacity_kb ?? e.ram_capacity_kb,t);
+    const temperatureEntities=[coreTemperature,...radioConfigs.map(radio=>radio.temperature)].filter((entityId,index,array)=>entityId && array.indexOf(entityId)===index && this._state(entityId) && !["unknown","unavailable","none"].includes(String(this._state(entityId).state).toLowerCase()));
+    const showTemperatureHistory=this._config.show_temperature_history !== false && this._config.show_ram !== false && temperatureEntities.length>0;
+    const temperatureHistory=showTemperatureHistory ? `<section class="temperature-history"><h3><ha-icon icon="mdi:thermometer"></ha-icon>${esc(t.temperature)} · 12 ${langFor(this._hass)==="nl"?"uur":"hours"}</h3><div class="temperature-history-chart"></div></section>` : "";
     const ambilightId = e.ambilight;
     const ambilight = this._config.show_ambilight === false ? "" : this._ambilightSection(ambilightId,t);
     const toggles = this._config.show_leds === false ? "" : [this._toggleControl(e.leds,t.leds,"led-on",true),this._toggleControl(e.night,t.night,"weather-night",false)].join("");
-    const hasContent = rows || infrared || firmware || memory || toggles || ambilight;
+    const hasContent = rows || infrared || firmware || memory || temperatureHistory || toggles || ambilight;
     const html = `
       <style>
         :host{display:block;color:var(--primary-text-color)}
@@ -316,7 +319,7 @@ class SmlightMultiCard extends HTMLElement {
         .row{display:flex;align-items:center;gap:8px;min-width:0}.row ha-icon{--mdc-icon-size:20px;color:var(--primary-color);flex:0 0 auto}.row>div{display:flex;flex-direction:column;gap:3px;min-width:0}
         .label,small{font-size:12px;color:var(--secondary-text-color)}
         .value{font-size:14px;overflow-wrap:anywhere}
-        .ram-section{padding:10px 0 12px;border-top:0}.ram-heading{display:flex;align-items:center;justify-content:space-between;font-size:13px;margin-bottom:8px}.ram-heading span{display:flex;align-items:center;gap:7px}.ram-heading ha-icon{--mdc-icon-size:18px;color:var(--primary-color)}.ram-heading strong{font-size:13px}.ram-track{height:9px;border-radius:20px;background:var(--divider-color);overflow:hidden}.ram-fill{height:100%;border-radius:20px;background:var(--primary-color);transition:width .2s}.ram-caption{font-size:11px;color:var(--secondary-text-color);margin-top:5px}.ambilight-section{border-top:0;padding:11px 0}.ambilight-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}.ambilight-heading>div{display:flex;align-items:center;gap:8px;min-width:0}.ambilight-heading ha-icon{--mdc-icon-size:19px;color:var(--primary-color)}.ambilight-heading strong{font-size:13px}.ambilight-heading small{font-size:11px;color:var(--secondary-text-color)}.effect-picker{display:flex;align-items:center;gap:6px;margin:0 0 0 auto;font-size:12px;color:var(--secondary-text-color);min-width:0}.effect-picker span{display:none}.effect-picker select{max-width:140px;min-width:90px;padding:6px 8px;border:1px solid var(--divider-color);border-radius:7px;background:var(--card-background-color);color:var(--primary-text-color);font:inherit}
+        .ram-section{padding:10px 0 12px;border-top:0}.ram-heading{display:flex;align-items:center;justify-content:space-between;font-size:13px;margin-bottom:8px}.ram-heading span{display:flex;align-items:center;gap:7px}.ram-heading ha-icon{--mdc-icon-size:18px;color:var(--primary-color)}.ram-heading strong{font-size:13px}.ram-track{height:9px;border-radius:20px;background:var(--divider-color);overflow:hidden}.ram-fill{height:100%;border-radius:20px;background:var(--primary-color);transition:width .2s}.ram-caption{font-size:11px;color:var(--secondary-text-color);margin-top:5px}.temperature-history{margin:0 0 10px}.temperature-history h3{margin:7px 0;font-size:12px}.temperature-history-chart{min-height:145px}.temperature-history-chart hui-history-graph-card{display:block}.ambilight-section{border-top:0;padding:11px 0}.ambilight-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}.ambilight-heading>div{display:flex;align-items:center;gap:8px;min-width:0}.ambilight-heading ha-icon{--mdc-icon-size:19px;color:var(--primary-color)}.ambilight-heading strong{font-size:13px}.ambilight-heading small{font-size:11px;color:var(--secondary-text-color)}.effect-picker{display:flex;align-items:center;gap:6px;margin:0 0 0 auto;font-size:12px;color:var(--secondary-text-color);min-width:0}.effect-picker span{display:none}.effect-picker select{max-width:140px;min-width:90px;padding:6px 8px;border:1px solid var(--divider-color);border-radius:7px;background:var(--card-background-color);color:var(--primary-text-color);font:inherit}
         .firmware-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;padding:11px 0;border-top:1px solid var(--divider-color)}.section-title{display:flex;align-items:center;gap:8px;min-width:0}.section-title strong{font-size:13px}.details{display:flex;flex-wrap:wrap;gap:6px 12px;grid-column:1/-1}.detail{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--secondary-text-color)}.detail ha-icon{--mdc-icon-size:15px}.firmware-card .actions{grid-column:2;grid-row:1;align-self:center}h3{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;margin:16px 0 7px}h3 ha-icon{--mdc-icon-size:17px;color:var(--primary-color)}.toggle-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.toggle-control{display:flex;align-items:center;gap:8px;width:100%;padding:10px;border:1px solid var(--divider-color);border-radius:10px;background:var(--ha-card-background,var(--card-background-color));color:var(--primary-text-color);text-align:left;cursor:pointer}.toggle-control>ha-icon{--mdc-icon-size:21px;color:var(--secondary-text-color)}.toggle-control.active{border-color:var(--primary-color);background:var(--secondary-background-color)}.toggle-control.active>ha-icon{color:var(--primary-color)}.toggle-control>span{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}.toggle-control strong{font-size:12px}.toggle-control small{font-size:11px;color:var(--secondary-text-color)}.switch-track{width:28px;height:16px;border-radius:20px;background:var(--disabled-text-color);padding:2px;box-sizing:border-box;flex:0 0 auto}.switch-track i{display:block;width:12px;height:12px;border-radius:50%;background:white;transition:transform .15s}.toggle-control.active .switch-track{background:var(--primary-color)}.toggle-control.active .switch-track i{transform:translateX(12px)}
         .firmware-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--divider-color)}
         .firmware-row .radio-copy{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}.radio-symbol{--mdc-icon-size:20px;color:var(--primary-color);flex:0 0 auto}
@@ -331,6 +334,7 @@ class SmlightMultiCard extends HTMLElement {
         <div class="hero">${this._config.show_image!==false && (this._config.image_url || profile.image) ? `<img class="product-image" src="${esc(this._config.image_url || IMAGE_DATA[profile.image])}" alt="${esc(model)}">` : ""}<div class="heading"><h2>${esc(this._config.title || this._config.name)}</h2><span class="chip">${esc(model)}</span>${areaName ? `<div class="model">${esc(areaName)}</div>` : ""}</div></div>
 ${rows ? `<div class="rows">${rows}</div>` : ""}
         ${memory}
+        ${temperatureHistory}
         ${toggles ? `<h3><ha-icon icon="mdi:lightbulb-group-outline"></ha-icon>${esc(t.leds)}</h3><div class="toggle-grid">${toggles}</div>` : ""}
         ${ambilight}
         ${infrared ? `<div class="infrared-row">${infrared}</div>` : ""}
@@ -353,6 +357,16 @@ ${rows ? `<div class="rows">${rows}</div>` : ""}
       });
       const image = this.shadowRoot.querySelector(".product-image");
       if (image) image.addEventListener("error", () => { image.style.display = "none"; });
+    }
+    const chartHost=this.shadowRoot.querySelector(".temperature-history-chart");
+    if(chartHost) {
+      let chart=chartHost.querySelector("hui-history-graph-card");
+      if(!chart) {
+        chart=document.createElement("hui-history-graph-card");
+        chartHost.appendChild(chart);
+        chart.setConfig({type:"history-graph",hours_to_show:12,refresh_interval:60,entities:temperatureEntities});
+      }
+      chart.hass=this._hass;
     }
   }
 
@@ -493,6 +507,7 @@ class SmlightMultiCardEditor extends HTMLElement {
         {name:"show_firmware",label:"Show firmware",selector:{boolean:{}}},
         {name:"show_radio",label:"Show radio",selector:{boolean:{}}},
         {name:"show_ram",label:"Show RAM",selector:{boolean:{}}},
+         {name:"show_temperature_history",label:"Show temperature history (12 hours)",selector:{boolean:{}}},
         {name:"show_leds",label:"Show LED controls",selector:{boolean:{}}},
         {name:"show_ambilight",label:"Show Ambilight",selector:{boolean:{}},visible:{field:"model",value:"SLZB-Ultima3"}},
         {name:"show_ir",label:"Show IR activity",selector:{boolean:{}},visible:{field:"model",value:"SLZB-Ultima3"}}
@@ -592,6 +607,7 @@ class SmlightMultiCardEditor extends HTMLElement {
       show_firmware:this._config.show_firmware !== false,
       show_radio:this._config.show_radio !== false,
       show_ram:this._config.show_ram !== false,
+       show_temperature_history:this._config.show_temperature_history !== false,
       show_leds:this._config.show_leds !== false,
       show_ambilight:this._config.show_ambilight !== false,
       show_ir:this._config.show_ir !== false,
@@ -609,7 +625,7 @@ class SmlightMultiCardEditor extends HTMLElement {
     form.computeLabel=(schema)=>{
       const labels={
         show_image:"Show device image",show_firmware:"Show firmware",show_radio:"Show radio firmware",
-        show_ram:"Show RAM usage",show_leds:"Show LED controls",show_ambilight:"Show Ambilight",
+        show_ram:"Show RAM usage",show_temperature_history:"Show temperature history",show_leds:"Show LED controls",show_ambilight:"Show Ambilight",
         show_ir:"Show IR activity",radio1_mode:"Radio 1 mode",radio1_update:"Radio 1 firmware update entity",
         radio1_version:"Radio 1 firmware version entity",radio1_temperature:"Radio 1 temperature sensor",
         radio1_restart:"Radio 1 restart button",radio2_mode:"Radio 2 mode",radio2_update:"Radio 2 firmware update entity",
