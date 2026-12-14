@@ -3,7 +3,7 @@
  * Supports SLZB-06, SLZB-MR1 and SLZB-Ultima3.
  * Independent community project; see README for attribution and license.
  */
-const VERSION = "0.11.16";
+const VERSION = "0.11.17";
 const MODELS = ["SLZB-06", "SLZB-MR1", "SLZB-Ultima3"];
 const TEXT = {
   en: {
@@ -495,7 +495,6 @@ class SmlightMultiCardEditor extends HTMLElement {
       this._config[`radio${n}_update`]=radio.update || "";
       this._config[`radio${n}_restart`]=radio.restart || "";
       this._config[`radio${n}_temperature`]=radio.temperature || "";
-      this._config[`radio${n}_version`]=radio.version || "";
     });
     this._render();
   }
@@ -546,7 +545,7 @@ class SmlightMultiCardEditor extends HTMLElement {
     for(let i=1;i<=radioCount;i++){
       fields.push({type:"expandable",name:`radio${i}`,title:`Radio ${i}`,icon:"mdi:radio-tower",flatten:true,schema:[
         {name:`radio${i}_mode`,label:"Radio mode",selector:{select:{mode:"dropdown",options:RADIO_MODES.map(value=>({label:value,value}))}}},
-        ...["update","version","temperature"].map(field=>({name:`radio${i}_${field}`,label:({update:"Firmware update entity",version:"Firmware version entity",temperature:"Temperature sensor"})[field],selector:entitySelector})),
+        ...["update","temperature"].map(field=>({name:`radio${i}_${field}`,label:({update:"Firmware update entity",temperature:"Temperature sensor"})[field],selector:entitySelector})),
         {name:`radio${i}_restart`,label:"Restart button",selector:restartSelector}
       ]});
     }
@@ -572,7 +571,6 @@ class SmlightMultiCardEditor extends HTMLElement {
             const n=index+1;
             value["radio"+n+"_mode"]=radio.mode;
             value["radio"+n+"_update"]=radio.update;
-            value["radio"+n+"_version"]=radio.version;
             value["radio"+n+"_restart"]=radio.restart;
             value["radio"+n+"_temperature"]=radio.temperature;
           });
@@ -584,15 +582,15 @@ class SmlightMultiCardEditor extends HTMLElement {
         const modelChanged=Boolean(value.model && value.model!==this._config.model);
         const radios=deviceChanged ? Array.from({length:3},(_,i)=>{
           const n=i+1;
-          return {mode:value["radio"+n+"_mode"] || "",update:value["radio"+n+"_update"] || "",version:value["radio"+n+"_version"] || "",restart:value["radio"+n+"_restart"] || "",temperature:value["radio"+n+"_temperature"] || ""};
+          return {mode:value["radio"+n+"_mode"] || "",update:value["radio"+n+"_update"] || "",restart:value["radio"+n+"_restart"] || "",temperature:value["radio"+n+"_temperature"] || ""};
         }).filter(radio=>radio.mode) : modelChanged ? [] : Array.from({length:3},(_,i)=>{
           const n=i+1;
-          return {mode:value["radio"+n+"_mode"] || "",update:value["radio"+n+"_update"] || "",version:value["radio"+n+"_version"] || "",restart:value["radio"+n+"_restart"] || "",temperature:value["radio"+n+"_temperature"] || ""};
+          return {mode:value["radio"+n+"_mode"] || "",update:value["radio"+n+"_update"] || "",restart:value["radio"+n+"_restart"] || "",temperature:value["radio"+n+"_temperature"] || ""};
         }).filter(radio=>radio.mode);
         const base={...value};
         entityKeys.forEach(key=>delete base[key]);
         base.ram_capacity_kb = value.ram_capacity_kb === "" ? undefined : value.ram_capacity_kb;
-        for(let i=1;i<=3;i++) for(const key of ["mode","update","version","restart","temperature"]) delete base[`radio${i}_${key}`];
+        for(let i=1;i<=3;i++) for(const key of ["mode","update","restart","temperature"]) delete base[`radio${i}_${key}`];
         const preserved={...this._config};
         delete preserved.subtitle;
         entityKeys.forEach(key=>delete preserved[key]);
@@ -620,7 +618,7 @@ class SmlightMultiCardEditor extends HTMLElement {
         ["radio"+n+"_update",this._config["radio"+n+"_update"] || configured.update || fallback.update || ""],
         ["radio"+n+"_restart",this._config["radio"+n+"_restart"] || configured.restart || fallback.restart || ""],
         ["radio"+n+"_temperature",this._config["radio"+n+"_temperature"] || configured.temperature || fallback.temperature || ""],
-        ["radio"+n+"_version",this._config["radio"+n+"_version"] || configured.version || fallback.version || ""]];
+
     }).flat());
     form.data={
       device_id:selectedDeviceId,
@@ -650,11 +648,11 @@ class SmlightMultiCardEditor extends HTMLElement {
         show_image:"Show device image",show_firmware:"Show firmware",show_radio:"Show radio firmware",
         show_ram:"Show RAM usage",show_temperature_history:"Show temperature history",show_leds:"Show LED controls",show_ambilight:"Show Ambilight",
         show_ir:"Show IR activity",radio1_mode:"Radio 1 mode",radio1_update:"Radio 1 firmware update entity",
-        radio1_version:"Radio 1 firmware version entity",radio1_temperature:"Radio 1 temperature sensor",
+radio1_temperature:"Radio 1 temperature sensor",
         radio1_restart:"Radio 1 restart button",radio2_mode:"Radio 2 mode",radio2_update:"Radio 2 firmware update entity",
-        radio2_version:"Radio 2 firmware version entity",radio2_temperature:"Radio 2 temperature sensor",
+radio2_temperature:"Radio 2 temperature sensor",
         radio2_restart:"Radio 2 restart button",radio3_mode:"Radio 3 mode",radio3_update:"Radio 3 firmware update entity",
-        radio3_version:"Radio 3 firmware version entity",radio3_temperature:"Radio 3 temperature sensor",
+radio3_temperature:"Radio 3 temperature sensor",
         radio3_restart:"Radio 3 restart button",confirm_actions:"Confirm restart actions",ram_capacity_kb:"RAM capacity (kB)"
       };
       if(labels[schema.name]) return labels[schema.name];
