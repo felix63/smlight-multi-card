@@ -521,7 +521,7 @@ class SmlightMultiCardEditor extends HTMLElement {
         ev.stopPropagation();
         const value={...(ev.detail.value || {})};
         const entityKeys=["connection","connection_wifi","mode","channel","core_uptime","core_temperature","ram","leds","night","core_update","core_restart","ambilight","ir_receiver","ir_emitter"];
-        const deviceChanged=Boolean(value.device_id && value.device_id!==this._config.device_id);
+        const deviceChanged=Boolean(value.device_id && value.device_id!==(this._config.device_id || this._selectedDeviceId()));
         if(deviceChanged) {
           const inferredModel=this._modelForDevice(value.device_id) || "auto";
           value.model=inferredModel;
@@ -541,7 +541,10 @@ class SmlightMultiCardEditor extends HTMLElement {
         }
         const entities=Object.fromEntries(entityKeys.filter(key=>value[key]).map(key=>[key,value[key]]));
         const modelChanged=Boolean(value.model && value.model!==this._config.model);
-        const radios=Array.from({length:3},(_,i)=>{
+        const radios=deviceChanged ? Array.from({length:3},(_,i)=>{
+          const n=i+1;
+          return {mode:value["radio"+n+"_mode"] || "",update:value["radio"+n+"_update"] || "",version:value["radio"+n+"_version"] || "",restart:value["radio"+n+"_restart"] || "",temperature:value["radio"+n+"_temperature"] || ""};
+        }).filter(radio=>radio.mode) : modelChanged ? [] : Array.from({length:3},(_,i)=>{
           const n=i+1;
           return {mode:value["radio"+n+"_mode"] || "",update:value["radio"+n+"_update"] || "",version:value["radio"+n+"_version"] || "",restart:value["radio"+n+"_restart"] || "",temperature:value["radio"+n+"_temperature"] || ""};
         }).filter(radio=>radio.mode);
