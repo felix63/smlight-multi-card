@@ -169,7 +169,6 @@ class SmlightMultiCard extends HTMLElement {
   _radioSection(radio,index,t) {
     if (!radio || !radio.mode) return "";
     const label = radio.mode;
-    const isZwave = label === "Z-Wave";
     const update = radio.update || null;
     const restart = radio.restart || null;
     const temperature = radio.temperature || null;
