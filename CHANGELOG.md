@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.10
+- Match core uptime entities by both English uptime and Dutch bedrijfstijd names.
+
+
 ## 0.11.9
 - Show firmware-version, temperature and restart controls for each configured radio.
 - Restrict all visual-editor entity selectors to entities belonging to the selected SMLIGHT device.
