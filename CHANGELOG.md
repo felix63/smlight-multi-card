@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.11.12
+- Refresh radio entity selectors when Home Assistant loads the entity registry or the selected device changes, so radio firmware version, temperature, and restart fields receive the correct device-scoped entity options.
+
 ## 0.11.11
 - Fix visual-editor entity selection by defining device-scoped entity lookup on the editor class.
 
