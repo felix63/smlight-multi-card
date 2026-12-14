@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.16
+- Automatically detect the Dutch-named Zigbee chip temperature entity (zigbee_chip_temperatuur) for Radio 1.
+- Reuse the shared Zigbee chip temperature sensor for Radio 2 when no separate Radio 2 temperature sensor is available; prefer a dedicated Radio 2 sensor when present.
+
 ## 0.11.15
 - Include all entities linked to the selected SMLIGHT device in the visual-editor selectors, so radio firmware-version, temperature and restart fields can be populated even when an entity is registered by a platform other than `smlight`.
 - Keep the Ultima3 third radio visible when configured as Z-Wave and recognize Ultima model-name variants when building the three radio slots.
