@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.11.20
+- Detect radio restart buttons by matching SMLIGHT button entities whose names contain `restart`, `opstarten` or `herstart` together with the Zigbee radio identifier.
+- Keep Radio 1 and Radio 2 restart-button matching separate and restrict automatic detection to button entities linked to the selected device.
+
+
 ## 0.11.18
 - Show each radio update entity’s `installed_version` as the installed firmware version.
 - When `available_version` differs from `installed_version`, show `new version: <version>` after the radio temperature.
