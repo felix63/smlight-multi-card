@@ -361,10 +361,14 @@ ${rows ? `<div class="rows">${rows}</div>` : ""}
     const chartHost=this.shadowRoot.querySelector(".temperature-history-chart");
     if(chartHost) {
       let chart=chartHost.querySelector("hui-history-graph-card");
+      const chartSignature=JSON.stringify(temperatureEntities);
       if(!chart) {
         chart=document.createElement("hui-history-graph-card");
         chartHost.appendChild(chart);
+      }
+      if(chart._temperatureEntitySignature!==chartSignature) {
         chart.setConfig({type:"history-graph",hours_to_show:12,refresh_interval:60,entities:temperatureEntities});
+        chart._temperatureEntitySignature=chartSignature;
       }
       chart.hass=this._hass;
     }
