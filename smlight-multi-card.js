@@ -3,7 +3,7 @@
  * Supports SLZB-06, SLZB-MR1 and SLZB-Ultima3.
  * Independent community project; see README for attribution and license.
  */
-const VERSION = "0.11.8";
+const VERSION = "0.11.9";
 const MODELS = ["SLZB-06", "SLZB-MR1", "SLZB-Ultima3"];
 const TEXT = {
   en: {
@@ -91,6 +91,13 @@ class SmlightMultiCard extends HTMLElement {
     const devices=this._smlightDevices();
     return devices.length===1 ? devices[0].id : null;
   }
+  _deviceEntityIds(deviceId) {
+    if(!deviceId) return [];
+    return Object.entries(this._hass?.entities || {})
+      .filter(([,entity])=>entity?.platform==="smlight" && entity?.device_id===deviceId)
+      .map(([entityId])=>entityId)
+      .sort((a,b)=>a.localeCompare(b));
+  }
   _detectedModel() {
     if(this._config.model!=="auto") return this._config.model;
     const id=this._selectedDeviceId();
@@ -132,7 +139,7 @@ class SmlightMultiCard extends HTMLElement {
   _firmwareRow(label, updateId, restartId, t, temperatureId=null, isCore=false, versionId=null) {
     const st = this._state(updateId);
     const temp = this._state(temperatureId);
-    if (!st && !restartId && !temp && !isCore) return "";
+    if (!st && !restartId && !temp && !versionId && !isCore) return "";
     let status = t.notConfigured;
     let version = "";
     if (st) {
@@ -167,12 +174,6 @@ class SmlightMultiCard extends HTMLElement {
     const restart = radio.restart || null;
     const temperature = radio.temperature || null;
     const version = radio.version || null;
-    // Z-Wave firmware management is not exposed by the current SMLIGHT integration profile.
-    if (isZwave) {
-      const restartButton = restart && this._state(restart)
-        ? `<button class="secondary" data-action="restart" data-entity="${esc(restart)}" data-label="${esc(label)}">${esc(t.restart)}</button>` : "";
-      return `<section class="firmware-card radio-card"><div class="section-title"><ha-icon class="radio-symbol" icon="mdi:z-wave"></ha-icon><strong>${esc(label)}</strong></div><div class="actions">${restartButton}</div></section>`;
-    }
     return this._firmwareRow(label,update,restart,t,temperature,false,version);
   }
 
@@ -480,8 +481,10 @@ class SmlightMultiCardEditor extends HTMLElement {
     });
     this._render();
   }
-  _schema(model=this._config.model) {
-    if(model==="auto") model=this._detectedModel();
+  _schema(model=this._config.model,deviceId=this._selectedDeviceId()) {
+    model=this._modelForDevice(deviceId) || (model==="auto" ? this._detectedModel() : model);
+    const deviceEntities=this._deviceEntityIds(deviceId);
+    const entitySelector={entity:{include_entities:deviceEntities}};
     const fields=[
       {name:"device_id",label:"SMLIGHT device",selector:{device:{filter:{integration:"smlight"}}}},
       {name:"title",label:"Card title",selector:{text:{}}},
@@ -496,7 +499,7 @@ class SmlightMultiCardEditor extends HTMLElement {
       ]},
       {name:"confirm_actions",label:"Confirm restart actions",selector:{boolean:{}}},
       ...["connection","connection_wifi","mode","channel","core_uptime","core_temperature","ram","leds","night","core_update","core_restart","ambilight","ir_receiver","ir_emitter"].map(name=>({
-        name,label:name.replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase()),selector:{entity:{}},
+        name,label:name.replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase()),selector:entitySelector,
         ...(["connection_wifi","ambilight","ir_receiver","ir_emitter"].includes(name)?{visible:{field:"model",value:"SLZB-Ultima3"}}:{})
       })),
       {name:"ram_capacity_kb",label:"RAM capacity (kB)",selector:{number:{min:1,max:8192,step:1,mode:"box",unit_of_measurement:"kB"}}}
@@ -505,8 +508,8 @@ class SmlightMultiCardEditor extends HTMLElement {
     for(let i=1;i<=radioCount;i++){
       fields.push({type:"expandable",name:`radio${i}`,title:`Radio ${i}`,icon:"mdi:radio-tower",flatten:true,schema:[
         {name:`radio${i}_mode`,label:"Radio mode",selector:{select:{mode:"dropdown",options:RADIO_MODES.map(value=>({label:value,value}))}}},
-        ...["update","version","temperature"].map(field=>({name:`radio${i}_${field}`,label:({update:"Firmware update entity",version:"Firmware version entity",temperature:"Temperature sensor"})[field],selector:{entity:{}},visible:{field:`radio${i}_mode`,value:"Z-Wave",operator:"not_eq"}})),
-        {name:`radio${i}_restart`,label:"Restart button",selector:{entity:{}}}
+        ...["update","version","temperature"].map(field=>({name:`radio${i}_${field}`,label:({update:"Firmware update entity",version:"Firmware version entity",temperature:"Temperature sensor"})[field],selector:entitySelector})),
+        {name:`radio${i}_restart`,label:"Restart button",selector:entitySelector}
       ]});
     }
     return fields;
@@ -559,7 +562,7 @@ class SmlightMultiCardEditor extends HTMLElement {
         const config={...preserved,...base,type:"custom:smlight-multi-card",entities,radios};
         this._config=config;
         if(modelChanged || deviceChanged) {
-          form.schema=this._schema(value.model);
+          form.schema=this._schema(value.model,value.device_id || this._selectedDeviceId());
           this._schemaModel=value.model;
         }
         this.dispatchEvent(new CustomEvent("config-changed",{detail:{config},bubbles:true,composed:true}));
@@ -598,7 +601,7 @@ class SmlightMultiCardEditor extends HTMLElement {
     };
     const schemaModel=inferredModel || this._config.model || "auto";
     if(this._schemaModel !== schemaModel || !form.schema) {
-      form.schema=this._schema(schemaModel);
+      form.schema=this._schema(schemaModel,selectedDeviceId);
       this._schemaModel=schemaModel;
     }
     form.computeLabel=(schema)=>{
