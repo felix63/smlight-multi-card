@@ -3,7 +3,7 @@
  * Supports SLZB-06, SLZB-MR1 and SLZB-Ultima3.
  * Independent community project; see README for attribution and license.
  */
-const VERSION = "0.11.17";
+const VERSION = "0.11.18";
 const MODELS = ["SLZB-06", "SLZB-MR1", "SLZB-Ultima3"];
 const TEXT = {
   en: {
@@ -145,7 +145,7 @@ class SmlightMultiCard extends HTMLElement {
       const state = String(st.state).toLowerCase();
       status = state === "on" ? t.update : state === "off" ? t.current : state === "installing" ? t.installing : st.state;
       version = st.attributes?.installed_version ? st.attributes.installed_version : "";
-      if (state === "on" && st.attributes?.latest_version && st.attributes.latest_version !== st.attributes?.installed_version) {
+      if (isCore && state === "on" && st.attributes?.latest_version && st.attributes.latest_version !== st.attributes?.installed_version) {
         version += (version ? " → " : "") + st.attributes.latest_version;
       }
     }
@@ -158,9 +158,13 @@ class SmlightMultiCard extends HTMLElement {
     const versionEntity = this._state(versionId);
     const externalVersion = !unavailable(versionEntity) ? versionEntity.state : "";
     const versionHtml = version || externalVersion ? `<span class="detail"><ha-icon icon="mdi:tag-outline"></ha-icon>${esc(version || externalVersion)}</span>` : "";
+    const availableVersion = !isCore && st?.attributes?.available_version != null ? String(st.attributes.available_version) : "";
+    const installedVersion = !isCore && st?.attributes?.installed_version != null ? String(st.attributes.installed_version) : "";
+    const newVersionHtml = availableVersion && availableVersion !== installedVersion
+      ? `<span class="detail new-version">new version: ${esc(availableVersion)}</span>` : "";
     const statusHtml = st ? `<span class="detail"><ha-icon icon="mdi:progress-check"></ha-icon>${esc(status)}</span>` : "";
     const icon = isCore ? "chip" : label === "Z-Wave" ? "z-wave" : label.startsWith("Thread") ? "matter" : "zigbee";
-    return `<section class="firmware-card ${isCore?"core-card":"radio-card"}"><div class="section-title"><ha-icon class="radio-symbol" icon="mdi:${icon}"></ha-icon><strong>${esc(label)}</strong></div><div class="details">${statusHtml}${versionHtml}${tempHtml}</div><div class="actions">${updateButton}${restartButton}</div></section>`;
+    return `<section class="firmware-card ${isCore?"core-card":"radio-card"}"><div class="section-title"><ha-icon class="radio-symbol" icon="mdi:${icon}"></ha-icon><strong>${esc(label)}</strong></div><div class="details">${statusHtml}${versionHtml}${tempHtml}${newVersionHtml}</div><div class="actions">${updateButton}${restartButton}</div></section>`;
   }
 
   _radioSection(radio,index,t) {
