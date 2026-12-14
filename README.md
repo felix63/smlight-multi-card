@@ -95,7 +95,7 @@ radios:
     restart: button.your_slzb_zwave_restart
 ```
 
-All entity IDs in the example are placeholders. Check the actual IDs under **Settings → Devices & services → Entities**. Rows are omitted when their configured entity is missing or unavailable; action buttons (such as restart buttons) can still be shown when Home Assistant reports their state as `unknown`, which is normal for button entities. Core temperature is discovered automatically where a matching entity is exposed; set `entities.core_temperature` to override it. Each radio slot can be configured independently under `radios:`. Up to three radio slots are supported. For non-Z-Wave radios, the configured update entity supplies the installed and available firmware versions through its `installed_version` and `available_version` attributes when present. A separate `version:` entity is retained as a compatibility override/fallback. The card displays the installed version and temperature, and adds an update notice only when a newer version is detected. Temperature and restart entities are configured per radio. Z-Wave intentionally displays only its restart action. RAM usage is displayed as a bar and percentage using the model's nominal internal RAM capacity (SLZB-06: 520 kB; SLZB-MR1: 520 kB; SLZB-Ultima3: 520 kB). Override this with `ram_capacity_kb` if your hardware revision differs. The Ultima3's separate PSRAM is not included in this internal-RAM percentage. Use `show_ram`, `show_leds`, `show_ambilight` and `show_ir` to show or hide these sections. `show_firmware` controls Core firmware details; `show_radio` controls the radio firmware blocks. The optional 12-hour temperature graph can be controlled with `show_temperature_history` (default: enabled) and is shown below RAM usage when valid temperature sensors are available. The optional `core_uptime` entity is shown beside the connection and firmware-channel fields when available. When its device class is `timestamp`, the card calculates and displays the elapsed time since that timestamp.
+All entity IDs in the example are placeholders. Check the actual IDs under **Settings → Devices & services → Entities**. Rows are omitted when their configured entity is missing or unavailable; action buttons (such as restart buttons) can still be shown when Home Assistant reports their state as `unknown`, which is normal for button entities. 
 
 ## Model-specific defaults
 
@@ -105,17 +105,34 @@ The defaults below are based on the entity IDs supplied for this installation. T
 - **SLZB-MR1:** Ethernet connection, firmware channel, core firmware, Zigbee Router and Coordinator firmware slots with their respective temperature sensors, LED controls and RAM.
 - **SLZB-Ultima3:** Ethernet/Wi-Fi/USB connection status, firmware channel, core, OTBR and Zigbee firmware; core and radio chip temperatures; separate core, OTBR, Zigbee and Z-Wave restart actions; LED controls. The RAM sensor is shown as a percentage bar against the model's internal RAM capacity. The Ultima3 Ambilight section is available when its light entity exists. The card also shows the last receiver and emitter timestamps when the infrared entities are available.
 
-### Ambilight (SLZB-Ultima3)
+### Radio's 
 
-The Ultima3 profile uses `sensor.slzb_ultima3_core_bedrijfstijd` for elapsed Core uptime and a nominal RAM capacity of 520 kB. It includes `light.slzb_ultima3_ambilight`, `binary_sensor.slzb_ultima3_ethernet`, `binary_sensor.slzb_ultima3_internet`, `infrared.living_room_slzb_ultima3_infrared_receiver` and `infrared.slzb_ultima3_ir_emitter`. The information row shows only the active Ethernet, Wi-Fi or USB connection and its connected/disconnected status. When the entity is available, the optional Ambilight section provides an on/off control and a selector for the effects exposed by Home Assistant. Set `show_ambilight: false` to hide it. IR activity can be hidden with `show_ir: false`.
+Each radio slot can be configured independently under `radios:`. Up to three radio slots are supported. For non-Z-Wave radios, the configured update entity supplies the installed and available firmware versions through its `installed_version` and `available_version` attributes when present. A separate `version:` entity is retained as a compatibility override/fallback. The card displays the installed version and temperature, and adds an update notice only when a newer version is detected. Temperature and restart entities are configured per radio. Z-Wave intentionally displays only its restart action. 
+This section is optional can be shown or hidden using `show_radio`. 
 
 ### RAM meter
 
+RAM usage is displayed as a bar and percentage using the model's nominal internal RAM capacity (SLZB-06: 520 kB; SLZB-MR1: 520 kB; SLZB-Ultima3: 520 kB). Override this with `ram_capacity_kb` if your hardware revision differs. The Ultima3's separate PSRAM is not included in this internal-RAM percentage.
 The meter converts the sensor's kB reading into a percentage of the model's nominal internal RAM capacity. The capacity can be overridden with `ram_capacity_kb` in YAML or the visual editor. The percentage excludes external PSRAM.
+This section is optional can be shown or hidden using `show_ram`.
 
 ### LED controls
 
 The integration exposes the LED control as a `disable_leds` switch. The card intentionally inverts its displayed state: **LEDs On** means `disable_leds: off`, and **LEDs Off** means `disable_leds: on`. LED night mode uses the switch state directly. Both controls call Home Assistant's `switch.toggle` service.
+This section is optional can be shown or hidden using `show_leds`.
+
+### Temperature 
+Core temperature is discovered automatically where a matching entity is exposed; set `entities.core_temperature` to override it. 
+The optional 12-hour temperature graph can be controlled with `show_temperature_history` (default: enabled) and is shown below RAM usage when valid temperature sensors are available. The optional `core_uptime` entity is shown beside the connection and firmware-channel fields when available. When its device class is `timestamp`, the card calculates and displays the elapsed time since that timestamp.
+This section is optional can be shown or hidden using `show_leds`.
+
+### Ambilight (SLZB-Ultima3)
+
+The Ultima3 profile uses `sensor.slzb_ultima3_core_bedrijfstijd` for elapsed Core uptime and a nominal RAM capacity of 520 kB. It includes `light.slzb_ultima3_ambilight`, `binary_sensor.slzb_ultima3_ethernet`, `binary_sensor.slzb_ultima3_internet`, `infrared.living_room_slzb_ultima3_infrared_receiver` and `infrared.slzb_ultima3_ir_emitter`. The information row shows only the active Ethernet, Wi-Fi or USB connection and its connected/disconnected status. When the entity is available, the optional Ambilight section provides an on/off control and a selector for the effects exposed by Home Assistant. Set `show_ambilight: false` to hide it. IR activity can be hidden with `show_ir: false`.
+
+### IR (SLZB-Ultima3)
+
+An optional section that can be shown or hidden using 'show_ir'.
 
 ### Images
 
