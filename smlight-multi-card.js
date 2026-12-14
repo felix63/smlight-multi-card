@@ -3,7 +3,7 @@
  * Supports SLZB-06, SLZB-MR1 and SLZB-Ultima3.
  * Independent community project; see README for attribution and license.
  */
-const VERSION = "0.11.21";
+const VERSION = "0.11.22";
 const MODELS = ["SLZB-06", "SLZB-MR1", "SLZB-Ultima3"];
 const TEXT = {
   en: {
@@ -159,6 +159,10 @@ class SmlightMultiCard extends HTMLElement {
         version += (version ? " → " : "") + st.attributes.latest_version;
       }
     }
+    const availableVersion = !isCore && st?.attributes?.available_version != null ? String(st.attributes.available_version) : "";
+    const installedVersion = !isCore && st?.attributes?.installed_version != null ? String(st.attributes.installed_version) : "";
+    const newerVersionAvailable = Boolean(availableVersion && installedVersion && compareVersions(availableVersion,installedVersion)>0);
+    if(newerVersionAvailable && String(st?.state).toLowerCase()!=="installing") status=t.update;
     const updateButton = st && (String(st.state).toLowerCase() === "on" || newerVersionAvailable)
       ? `<button data-action="update" data-entity="${esc(updateId)}">${esc(t.update)}</button>` : "";
     const restartButton = restartId && restartAvailable
@@ -168,10 +172,6 @@ class SmlightMultiCard extends HTMLElement {
     const versionEntity = this._state(versionId);
     const externalVersion = !unavailable(versionEntity) ? versionEntity.state : "";
     const versionHtml = version || externalVersion ? `<span class="detail"><ha-icon icon="mdi:tag-outline"></ha-icon>${esc(version || externalVersion)}</span>` : "";
-    const availableVersion = !isCore && st?.attributes?.available_version != null ? String(st.attributes.available_version) : "";
-    const installedVersion = !isCore && st?.attributes?.installed_version != null ? String(st.attributes.installed_version) : "";
-    const newerVersionAvailable = Boolean(availableVersion && installedVersion && compareVersions(availableVersion,installedVersion)>0);
-    if(newerVersionAvailable && String(st?.state).toLowerCase()!=="installing") status=t.update;
     const newVersionHtml = newerVersionAvailable
       ? `<span class="detail new-version">new version: ${esc(availableVersion)}</span>` : "";
     const statusHtml = st ? `<span class="detail"><ha-icon icon="mdi:progress-check"></ha-icon>${esc(status)}</span>` : "";
