@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.11.6
+- Removed the device-model selector from the visual editor; the model is inferred automatically from the selected SMLIGHT device.
+
 ## 0.11.5
 - Refresh the visual editor when Home Assistant provides the `hass` object, ensuring device discovery and default entity selections populate after initial configuration loading.
 
