@@ -3,7 +3,7 @@
  * Supports SLZB-06, SLZB-MR1 and SLZB-Ultima3.
  * Independent community project; see README for attribution and license.
  */
-const VERSION = "0.11.15";
+const VERSION = "0.11.16";
 const MODELS = ["SLZB-06", "SLZB-MR1", "SLZB-Ultima3"];
 const TEXT = {
   en: {
@@ -473,9 +473,13 @@ class SmlightMultiCardEditor extends HTMLElement {
       const number=index+1;
       const updateTerms=number===1?["zigbee firmware update","zigbee firmware"]:["zigbee firmware "+number];
       const restartTerms=number===1?["zigbee restart"]:["zigbee restart "+number];
-      const temperatureTerms=number===1?["zigbee chip temperature","zigbee temperature"]:["zigbee chip temperature "+number];
+      const temperatureTerms=number===1
+        ? ["zigbee chip temperatuur","zigbee chip temperature","zigbee temperatuur","zigbee temperature"]
+        : ["zigbee chip temperatuur "+number,"zigbee chip temperature "+number,"zigbee temperatuur "+number,"zigbee temperature "+number];
+      const sharedZigbeeTemperature=this._deviceEntity(deviceId,["zigbee chip temperatuur","zigbee chip temperature","zigbee temperatuur","zigbee temperature"]);
       const defaults=profile.radios?.[index] || {};
-      return {mode:defaults.mode || "",update:this._deviceEntity(deviceId,updateTerms),version:"",restart:this._deviceEntity(deviceId,restartTerms),temperature:this._deviceEntity(deviceId,temperatureTerms)};
+      const temperature=this._deviceEntity(deviceId,temperatureTerms) || (number===2 ? sharedZigbeeTemperature : "");
+      return {mode:defaults.mode || "",update:this._deviceEntity(deviceId,updateTerms),version:"",restart:this._deviceEntity(deviceId,restartTerms),temperature};
     });
     return {entities:result,radios};
   }
