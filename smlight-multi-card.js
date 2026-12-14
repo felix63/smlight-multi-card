@@ -3,7 +3,7 @@
  * Supports SLZB-06, SLZB-MR1 and SLZB-Ultima3.
  * Independent community project; see README for attribution and license.
  */
-const VERSION = "0.11.18";
+const VERSION = "0.11.19";
 const MODELS = ["SLZB-06", "SLZB-MR1", "SLZB-Ultima3"];
 const TEXT = {
   en: {
@@ -364,17 +364,29 @@ ${rows ? `<div class="rows">${rows}</div>` : ""}
     }
     const chartHost=this.shadowRoot.querySelector(".temperature-history-chart");
     if(chartHost) {
-      let chart=chartHost.querySelector("hui-history-graph-card");
       const chartSignature=JSON.stringify(temperatureEntities);
-      if(!chart) {
-        chart=document.createElement("hui-history-graph-card");
-        chartHost.appendChild(chart);
+      if(chartHost._temperatureEntitySignature!==chartSignature && !chartHost._temperatureChartLoading) {
+        chartHost._temperatureChartLoading=true;
+        loadCardHelpers().then(helpers=>{
+          const currentHost=this.shadowRoot?.querySelector(".temperature-history-chart");
+          if(!currentHost) return;
+          const chart=helpers.createCardElement({
+            type:"history-graph",
+            hours_to_show:12,
+            refresh_interval:60,
+            entities:temperatureEntities
+          });
+          chart.classList.add("temperature-history-card");
+          chart.hass=this._hass;
+          currentHost.replaceChildren(chart);
+          currentHost._temperatureEntitySignature=chartSignature;
+          currentHost._temperatureChartLoading=false;
+        }).catch(()=>{
+          chartHost._temperatureChartLoading=false;
+        });
       }
-      if(chart._temperatureEntitySignature!==chartSignature) {
-        chart.setConfig({type:"history-graph",hours_to_show:12,refresh_interval:60,entities:temperatureEntities});
-        chart._temperatureEntitySignature=chartSignature;
-      }
-      chart.hass=this._hass;
+      const chart=chartHost.querySelector(".temperature-history-card");
+      if(chart) chart.hass=this._hass;
     }
   }
 
@@ -621,8 +633,7 @@ class SmlightMultiCardEditor extends HTMLElement {
       return [["radio"+n+"_mode",this._config["radio"+n+"_mode"] || configured.mode || fallback.mode || ""],
         ["radio"+n+"_update",this._config["radio"+n+"_update"] || configured.update || fallback.update || ""],
         ["radio"+n+"_restart",this._config["radio"+n+"_restart"] || configured.restart || fallback.restart || ""],
-        ["radio"+n+"_temperature",this._config["radio"+n+"_temperature"] || configured.temperature || fallback.temperature || ""],
-
+        ["radio"+n+"_temperature",this._config["radio"+n+"_temperature"] || configured.temperature || fallback.temperature || ""]];
     }).flat());
     form.data={
       device_id:selectedDeviceId,
