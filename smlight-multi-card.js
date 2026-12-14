@@ -3,7 +3,7 @@
  * Supports SLZB-06, SLZB-MR1 and SLZB-Ultima3.
  * Independent community project; see README for attribution and license.
  */
-const VERSION = "0.11.5";
+const VERSION = "0.11.6";
 const MODELS = ["SLZB-06", "SLZB-MR1", "SLZB-Ultima3"];
 const TEXT = {
   en: {
@@ -485,10 +485,6 @@ class SmlightMultiCardEditor extends HTMLElement {
     const fields=[
       {name:"device_id",label:"SMLIGHT device",selector:{device:{filter:{integration:"smlight"}}}},
       {name:"title",label:"Card title",selector:{text:{}}},
-      {name:"model",label:"Detected device model",selector:{select:{mode:"dropdown",options:[
-        {label:"SLZB-06",value:"SLZB-06"},{label:"SLZB-MR1",value:"SLZB-MR1"},
-        {label:"SLZB-Ultima3",value:"SLZB-Ultima3"},{label:"Automatic / unknown",value:"auto"}
-      ]}}},
       {type:"expandable",name:"display_options",title:"Display options",icon:"mdi:eye-settings",flatten:true,schema:[
         {name:"show_image",label:"Show device image",selector:{boolean:{}}},
         {name:"show_firmware",label:"Show firmware",selector:{boolean:{}}},
