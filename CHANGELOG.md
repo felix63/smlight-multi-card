@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.11.5
+- Refresh the visual editor when Home Assistant provides the `hass` object, ensuring device discovery and default entity selections populate after initial configuration loading.
+
 ## 0.11.4
 - Put the SMLIGHT device selector first in the visual editor.
 - Infer the selected card model from the selected device registry entry.
