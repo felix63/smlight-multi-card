@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.11.26
+- Keep configured restart buttons visible when their Home Assistant state is `unknown`; button entities are actions and do not require an on/off state.
+
 ## 0.11.25
 - Detect MR1 radio restart buttons across device-linked button platforms, not only the SMLIGHT integration platform.
 - Simplify Core firmware details to installed version and temperature, with an available-version notice only when a newer version exists.
