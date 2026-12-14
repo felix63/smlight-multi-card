@@ -3,7 +3,7 @@
  * Supports SLZB-06, SLZB-MR1 and SLZB-Ultima3.
  * Independent community project; see README for attribution and license.
  */
-const VERSION = "0.11.2";
+const VERSION = "0.11.4";
 const MODELS = ["SLZB-06", "SLZB-MR1", "SLZB-Ultima3"];
 const TEXT = {
   en: {
@@ -424,7 +424,7 @@ class SmlightMultiCardEditor extends HTMLElement {
     const states=this._hass?.states || {};
     const candidates=Object.entries(entities)
       .filter(([id,entity])=>entity?.platform==="smlight" && entity?.device_id===deviceId)
-      .map(([id])=>({id,hay:(id+" "+(states[id]?.attributes?.friendly_name || "")).toLowerCase()}));
+      .map(([id])=>({id,hay:(id+" "+(states[id]?.attributes?.friendly_name || "")).toLowerCase().replace(/[_-]+/g," ")}));
     for(const hint of hints) {
       const match=candidates.find(item=>item.hay.includes(hint.toLowerCase()));
       if(match) return match.id;
@@ -439,7 +439,7 @@ class SmlightMultiCardEditor extends HTMLElement {
       channel:["firmware channel","channel"],
       core_uptime:["core uptime","uptime"],
       core_temperature:["core chip temperature","core temperature","cpu temperature","core temp"],
-      ram:["ram usage","ram use","memory usage","memory"],
+      ram:["ram usage","ram use","ram","memory usage","memory"],
       leds:["disable leds","led disable","leds"],
       night:["led night mode","night mode"],
       core_update:["core firmware update","core firmware"],
