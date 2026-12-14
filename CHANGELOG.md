@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.11.21
+- Recognize Dutch Ultima3 entity names for LED night mode, connection mode, firmware channel, core temperature, and infrared receiver/transmitter.
+- Detect device-linked entities across platforms and restrict the Core restart selector to button entities.
+- Match Ultima3 radio update, temperature, and restart entities by radio type (Thread + OTBR, Zigbee, and Z-Wave); keep all three radio slots visible.
+- Determine radio firmware update availability from available_version versus installed_version, even when the update entity state is off.
+
+# Changelog
+
 ## 0.11.20
 - Detect radio restart buttons by matching SMLIGHT button entities whose names contain `restart`, `opstarten` or `herstart` together with the Zigbee radio identifier.
 - Keep Radio 1 and Radio 2 restart-button matching separate and restrict automatic detection to button entities linked to the selected device.
