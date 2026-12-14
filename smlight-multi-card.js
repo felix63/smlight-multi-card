@@ -3,7 +3,7 @@
  * Supports SLZB-06, SLZB-MR1 and SLZB-Ultima3.
  * Independent community project; see README for attribution and license.
  */
-const VERSION = "0.11.14";
+const VERSION = "0.11.15";
 const MODELS = ["SLZB-06", "SLZB-MR1", "SLZB-Ultima3"];
 const TEXT = {
   en: {
@@ -41,7 +41,7 @@ const PROFILES = {
 };
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const slug = value => String(value ?? "").toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"");
-const deviceEntityIds = (hass,deviceId) => !deviceId ? [] : Object.entries(hass?.entities || {}).filter(([,entity])=>entity?.platform==="smlight" && entity?.device_id===deviceId).map(([entityId])=>entityId).sort((a,b)=>a.localeCompare(b));
+const deviceEntityIds = (hass,deviceId) => !deviceId ? [] : Object.entries(hass?.entities || {}).filter(([,entity])=>entity?.device_id===deviceId).map(([entityId])=>entityId).sort((a,b)=>a.localeCompare(b));
 const langFor = hass => String(hass?.locale?.language || hass?.language || "en").toLowerCase().startsWith("nl") ? "nl" : "en";
 
 class SmlightMultiCard extends HTMLElement {
@@ -291,7 +291,7 @@ class SmlightMultiCard extends HTMLElement {
       const temperatureHint=index===0 ? "zigbee chip temperature" : index===1 ? "zigbee chip temperature 2" : "zigbee chip temperature 3";
       const restartHint=index===0 ? "zigbee restart" : index===1 ? "zigbee restart 2" : "zigbee restart 3";
       return {mode:custom.mode || defaults.mode,update:custom.update || defaults.update || this._findEntity([], [updateHint]),version:custom.version || defaults.version,restart:custom.restart || defaults.restart || this._findEntity([], [restartHint]),temperature:custom.temperature || defaults.temperature || this._findEntity([], [temperatureHint]),sensor:custom.sensor || defaults.sensor};
-    }).filter((radio,index) => radio.mode && RADIO_MODES.includes(radio.mode) && !(index===2 && detectedModel==="SLZB-Ultima3" && radio.mode==="Z-Wave"));
+    }).filter(radio => radio.mode && RADIO_MODES.includes(radio.mode));
     const model = MODELS.includes(detectedModel) ? detectedModel : (this._config.model === "auto" ? "SMLIGHT coordinator" : this._config.model);
     const areaName=this._deviceAreaName([e.core_update,e.connection,e.mode,e.channel,e.ram,e.leds,e.ambilight,e.ir_receiver,...radioConfigs.map(r=>r.update)]);
     const rows = [this._connectionRow(mode,e.connection,e.connection_wifi,t),this._entityRow(t.channel,channel),this._uptimeRow(coreUptime,t)].filter(Boolean).join("");
@@ -432,7 +432,7 @@ class SmlightMultiCardEditor extends HTMLElement {
   _modelForDevice(deviceId) {
     const device=deviceId ? this._hass?.devices?.[deviceId] : null;
     const model=String(device?.model || "");
-    return MODELS.find(value=>model.toLowerCase().includes(value.toLowerCase())) || null;
+    return MODELS.find(value=>model.toLowerCase().includes(value.toLowerCase())) || (model.toLowerCase().includes("ultima") ? "SLZB-Ultima3" : null);
   }
   _detectedModel() {
     return this._modelForDevice(this._selectedDeviceId()) || this._config.model || "auto";
@@ -510,20 +510,35 @@ class SmlightMultiCardEditor extends HTMLElement {
         {name:"show_image",label:"Show device image",selector:{boolean:{}}},
         {name:"show_firmware",label:"Show firmware",selector:{boolean:{}}},
         {name:"show_radio",label:"Show radio",selector:{boolean:{}}},
-        {name:"show_ram",label:"Show RAM",selector:{boolean:{}}},
-         {name:"show_temperature_history",label:"Show temperature history (12 hours)",selector:{boolean:{}}},
-        {name:"show_leds",label:"Show LED controls",selector:{boolean:{}}},
-        {name:"show_ambilight",label:"Show Ambilight",selector:{boolean:{}},visible:{field:"model",value:"SLZB-Ultima3"}},
-        {name:"show_ir",label:"Show IR activity",selector:{boolean:{}},visible:{field:"model",value:"SLZB-Ultima3"}}
+        {name:"show_temperature_history",label:"Show temperature history (12 hours)",selector:{boolean:{}}},
+        {type:"expandable",name:"ram_options",title:"RAM usage",icon:"mdi:memory",flatten:true,schema:[
+          {name:"show_ram",label:"Show RAM usage",selector:{boolean:{}}},
+          {name:"ram",label:"RAM usage entity",selector:entitySelector},
+          {name:"ram_capacity_kb",label:"RAM capacity (kB)",selector:{number:{min:1,max:8192,step:1,mode:"box",unit_of_measurement:"kB"}}}
+        ]},
+        {type:"expandable",name:"led_options",title:"LED controls",icon:"mdi:led-on",flatten:true,schema:[
+          {name:"show_leds",label:"Show LED controls",selector:{boolean:{}}},
+          {name:"leds",label:"LED disable switch",selector:entitySelector},
+          {name:"night",label:"LED night mode switch",selector:entitySelector}
+        ]},
+        {type:"expandable",name:"ambilight_options",title:"Ambilight",icon:"mdi:led-strip",flatten:true,visible:{field:"model",value:"SLZB-Ultima3"},schema:[
+          {name:"show_ambilight",label:"Show Ambilight",selector:{boolean:{}}},
+          {name:"ambilight",label:"Ambilight light entity",selector:entitySelector}
+        ]},
+        {type:"expandable",name:"ir_options",title:"IR activity",icon:"mdi:remote",flatten:true,visible:{field:"model",value:"SLZB-Ultima3"},schema:[
+          {name:"show_ir",label:"Show IR activity",selector:{boolean:{}}},
+          {name:"ir_receiver",label:"IR receiver entity",selector:entitySelector},
+          {name:"ir_emitter",label:"IR transmitter entity",selector:entitySelector}
+        ]}
       ]},
       {name:"confirm_actions",label:"Confirm restart actions",selector:{boolean:{}}},
-      ...["connection","connection_wifi","mode","channel","core_uptime","core_temperature","ram","leds","night","core_update","core_restart","ambilight","ir_receiver","ir_emitter"].map(name=>({
+      ...["connection","connection_wifi","mode","channel","core_uptime","core_temperature","core_update","core_restart"].map(name=>({
         name,label:name.replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase()),selector:entitySelector,
-        ...(["connection_wifi","ambilight","ir_receiver","ir_emitter"].includes(name)?{visible:{field:"model",value:"SLZB-Ultima3"}}:{})
-      })),
-      {name:"ram_capacity_kb",label:"RAM capacity (kB)",selector:{number:{min:1,max:8192,step:1,mode:"box",unit_of_measurement:"kB"}}}
+        ...(name==="connection_wifi"?{visible:{field:"model",value:"SLZB-Ultima3"}}:{})
+      }))
     ];
-    const radioCount=model==="SLZB-Ultima3"?3:model==="SLZB-MR1"?2:1;
+    const modelName=String(model || "").toLowerCase();
+    const radioCount=modelName.includes("ultima")?3:modelName.includes("mr1")?2:1;
     for(let i=1;i<=radioCount;i++){
       fields.push({type:"expandable",name:`radio${i}`,title:`Radio ${i}`,icon:"mdi:radio-tower",flatten:true,schema:[
         {name:`radio${i}_mode`,label:"Radio mode",selector:{select:{mode:"dropdown",options:RADIO_MODES.map(value=>({label:value,value}))}}},
