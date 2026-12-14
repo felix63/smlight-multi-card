@@ -397,6 +397,26 @@ class SmlightMultiCardEditor extends HTMLElement {
     const form = this.shadowRoot?.querySelector("ha-form");
     if (form) form.hass = hass;
   }
+  _smlightDevices() {
+    const entities=this._hass?.entities || {};
+    const devices=this._hass?.devices || {};
+    const ids=[...new Set(Object.values(entities)
+      .filter(entity=>entity?.platform==="smlight" && entity?.device_id && devices[entity.device_id])
+      .map(entity=>entity.device_id))];
+    return ids.map(id=>({id,device:devices[id]}));
+  }
+  _selectedDeviceId() {
+    if(this._config.device_id) return this._config.device_id;
+    const devices=this._smlightDevices();
+    return devices.length===1 ? devices[0].id : null;
+  }
+  _detectedModel() {
+    if(this._config.model!=="auto") return this._config.model;
+    const id=this._selectedDeviceId();
+    const device=id ? this._hass?.devices?.[id] : null;
+    const model=String(device?.model || "");
+    return MODELS.find(value=>model.toLowerCase().includes(value.toLowerCase())) || "auto";
+  }
   setConfig(config) {
     const existingForm=this.shadowRoot?.querySelector("ha-form");
     if(existingForm && JSON.stringify(config)===JSON.stringify(this._config)) return;
