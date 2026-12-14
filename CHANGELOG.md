@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.11.15
+- Include all entities linked to the selected SMLIGHT device in the visual-editor selectors, so radio firmware-version, temperature and restart fields can be populated even when an entity is registered by a platform other than `smlight`.
+- Keep the Ultima3 third radio visible when configured as Z-Wave and recognize Ultima model-name variants when building the three radio slots.
+- Group RAM, LED, Ambilight and IR display toggles with their related entity and capacity fields in dedicated expandable sections within Display options.
+
 ## 0.11.14
 - Add an optional 12-hour temperature history graph below RAM usage.
 - Plot the core temperature and the configured radio temperature sensors using Home Assistant history data.
