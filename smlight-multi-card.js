@@ -118,9 +118,9 @@ class SmlightMultiCard extends HTMLElement {
     if(!deviceId) return null;
     const wanted=hints.map(x=>x.toLowerCase());
     const candidates=Object.entries(entities).filter(([id,entity])=>{
-      if(entity?.platform!=="smlight" || entity?.device_id!==deviceId) return false;
+      if(entity?.device_id!==deviceId) return false;
       const state=states[id];
-      const hay=(id+" "+(state?.attributes?.friendly_name || "")).toLowerCase();
+      const hay=(id+" "+(state?.attributes?.friendly_name || "")).toLowerCase().replace(/[_-]+/g," ");
       return wanted.some(h=>hay.includes(h));
     });
     return candidates[0]?.[0] || null;
@@ -283,17 +283,18 @@ class SmlightMultiCard extends HTMLElement {
     const profile = PROFILES[detectedModel] || {};
     const e = {...profile, ...(this._config.entities || {})};
     const find=(key,hints)=>this._config.entities?.[key] || this._findEntity([key],hints);
-    const mode = find("mode",["connection mode","mode"]);
-    const channel = find("channel",["firmware channel","channel"]);
-    const coreTemperature = find("core_temperature",["core temperature","temperature core","cpu temperature","core temp"]);
+    const mode = find("mode",["connection mode","verbindingsmodus","verbindings mode","mode"]);
+    const channel = find("channel",["firmware channel","firmwarekanaal","firmware kanaal","channel"]);
+    const coreTemperature = find("core_temperature",["core chip temperatuur","core chiptemperatuur","core temperature","temperature core","cpu temperature","core temp"]);
     const coreUptime = find("core_uptime",["core uptime","core bedrijfstijd","bedrijfstijd","uptime"]);
     e.connection=find("connection",["ethernet","connection"]);
     e.connection_wifi=find("connection_wifi",["wifi","internet"]);
     e.ram=find("ram",["ram usage","ram gebruik","memory"]);
     e.leds=find("leds",["disable leds","leds"]);
-    e.night=find("night",["night mode","led night"]);
+    e.night=find("night",["night mode","led night","led nachtmodus","nachtmodus"]);
     e.core_update=find("core_update",["core firmware"]);
-    e.core_restart=find("core_restart",["core restart"]);
+    e.core_restart=find("core_restart",["core restart","core herstarten","core opnieuw opstarten"]);
+    if(e.core_restart && !e.core_restart.startsWith("button.")) e.core_restart=null;
     e.ambilight=find("ambilight",["ambilight"]);
     e.ir_receiver=find("ir_receiver",["infrared receiver","ir receiver"]);
     e.ir_emitter=find("ir_emitter",["infrared emitter","ir emitter"]);
@@ -303,9 +304,13 @@ class SmlightMultiCard extends HTMLElement {
     const radioConfigs = [0,1,2].map(index => {
       const defaults = profile.radios?.[index] || {};
       const custom = configuredRadios[index] || {};
-      const updateHint=index===0 ? "zigbee firmware" : index===1 ? "zigbee firmware 2" : "zigbee firmware 3";
-      const temperatureHint=index===0 ? "zigbee chip temperature" : index===1 ? "zigbee chip temperature 2" : "zigbee chip temperature 3";
-      const restartHint=index===0 ? "zigbee restart" : index===1 ? "zigbee restart 2" : "zigbee restart 3";
+      const updateHint=defaults.mode?.includes("OTBR") || defaults.mode?.includes("Thread")
+        ? "firmware otbr"
+        : defaults.mode?.includes("Z-Wave") ? "firmware zwave" : "firmware zigbee";
+      const temperatureHint=index===0 ? "zigbee chiptemperatuur" : index===1 ? "zigbee chiptemperatuur 2" : "zigbee chiptemperatuur 3";
+      const restartHint=defaults.mode?.includes("OTBR") || defaults.mode?.includes("Thread")
+        ? "opnieuw opstarten otbr"
+        : defaults.mode?.includes("Z-Wave") ? "opnieuw opstarten zwave" : "opnieuw opstarten zigbee";
       return {mode:custom.mode || defaults.mode,update:custom.update || defaults.update || this._findEntity([], [updateHint]),version:custom.version || defaults.version,restart:custom.restart || defaults.restart || this._findEntity([], [restartHint]),temperature:custom.temperature || defaults.temperature || this._findEntity([], [temperatureHint]),sensor:custom.sensor || defaults.sensor};
     }).filter(radio => radio.mode && RADIO_MODES.includes(radio.mode));
     const model = MODELS.includes(detectedModel) ? detectedModel : (this._config.model === "auto" ? "SMLIGHT coordinator" : this._config.model);
