@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.11.11
+- Fix visual-editor entity selection by defining device-scoped entity lookup on the editor class.
+
 ## 0.11.10
 - Match core uptime entities by both English uptime and Dutch bedrijfstijd names.
 
