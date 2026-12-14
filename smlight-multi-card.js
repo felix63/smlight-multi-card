@@ -582,10 +582,10 @@ class SmlightMultiCardEditor extends HTMLElement {
         const modelChanged=Boolean(value.model && value.model!==this._config.model);
         const radios=deviceChanged ? Array.from({length:3},(_,i)=>{
           const n=i+1;
-          return {mode:value["radio"+n+"_mode"] || "",update:value["radio"+n+"_update"] || "",restart:value["radio"+n+"_restart"] || "",temperature:value["radio"+n+"_temperature"] || ""};
+          return {mode:value["radio"+n+"_mode"] || "",update:value["radio"+n+"_update"] || "",version:deviceChanged ? "" : (this._config.radios?.[i]?.version || ""),restart:value["radio"+n+"_restart"] || "",temperature:value["radio"+n+"_temperature"] || ""};
         }).filter(radio=>radio.mode) : modelChanged ? [] : Array.from({length:3},(_,i)=>{
           const n=i+1;
-          return {mode:value["radio"+n+"_mode"] || "",update:value["radio"+n+"_update"] || "",restart:value["radio"+n+"_restart"] || "",temperature:value["radio"+n+"_temperature"] || ""};
+          return {mode:value["radio"+n+"_mode"] || "",update:value["radio"+n+"_update"] || "",version:deviceChanged ? "" : (this._config.radios?.[i]?.version || ""),restart:value["radio"+n+"_restart"] || "",temperature:value["radio"+n+"_temperature"] || ""};
         }).filter(radio=>radio.mode);
         const base={...value};
         entityKeys.forEach(key=>delete base[key]);
