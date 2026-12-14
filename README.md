@@ -4,7 +4,7 @@ A configurable Lovelace card for SMLIGHT coordinators in Home Assistant.
 
 **Supported device families:** SLZB-06, SLZB-MR1 and SLZB-Ultima3  
 **Languages:** English and Dutch (automatically selected from Home Assistant)  
-**Status:** release candidate (0.11.4)
+**Current version:** 0.11.26
 
 | SLZB-06 | SLZB-MR1 | SLZB-Ultima3 |
 |---|---|---|
@@ -20,9 +20,10 @@ This is an independent community project and is not affiliated with SMLIGHT or H
 - Optional display controls for RAM, LED controls, Ambilight and IR activity
 - **Firmware** section with a Core block and up to three configurable radio blocks
 - Radio modes: Zigbee Coordinator, Zigbee Router, Zigbee Hub, Thread Only, Thread + OTBR and Z-Wave
-- Update status, installed firmware version, temperature and restart action for non-Z-Wave radios; Z-Wave shows its restart action
+- Firmware details show the installed version and chip temperature, with an update notice only when a newer version is available; each radio has its own restart action, including Z-Wave
 - LED on/off and LED night-mode controls
 - Graphical RAM-usage meter with model-specific internal-memory capacity, percentage and used/total display
+- Optional 12-hour temperature history graph for Core and up to two configured radio temperature sensors, with concise `core`, `radio 1` and `radio 2` legend labels
 - Optional Ultima3 Ambilight controls (power and effect selection), configurable only for the Ultima3 profile
 - Compact visual editor with labeled display and radio options; option groups remain open while toggling settings; model-specific radio slots (1 for SLZB-06, 2 for MR1, 3 for Ultima3); Z-Wave hides non-applicable firmware fields
 - Home Assistant visual editor for model, display options and entity overrides
@@ -62,6 +63,7 @@ show_ram: true
 show_leds: true
 show_ambilight: true # Ultima3 only
 show_ir: true       # Ultima3 only
+show_temperature_history: true # optional 12-hour graph; default: true
 # image_url: https://example.com/my-device-image.png
 entities:
   connection: binary_sensor.your_slzb_ethernet
@@ -79,8 +81,6 @@ entities:
   core_restart: button.your_slzb_core_restart
   core_temperature: sensor.your_slzb_core_temperature
 ram_capacity_kb: 520 # optional override; model defaults: 520 / 520 / 320 kB
-show_ambilight: true
-show_ir: true
 radios:
   - mode: Zigbee Coordinator
     update: update.your_slzb_zigbee_firmware
@@ -95,7 +95,7 @@ radios:
     restart: button.your_slzb_zwave_restart
 ```
 
-All entity IDs in the example are placeholders. Check the actual IDs under **Settings → Devices & services → Entities**. A row is hidden when its entity is missing, unavailable or unknown. Core temperature is discovered automatically where a matching entity is exposed; set `entities.core_temperature` to override it. Each radio slot can be configured independently under `radios:`. Up to three radio slots are supported. For non-Z-Wave radios, the update entity provides update status and, when available, the installed firmware version through its `installed_version` attribute. A separate `version:` entity can override/supply the version. Temperature and restart entities are configured per radio. Z-Wave intentionally displays only its restart action. RAM usage is displayed as a bar and percentage using the model's nominal internal RAM capacity (SLZB-06: 520 kB; SLZB-MR1: 520 kB; SLZB-Ultima3: 520 kB). Override this with `ram_capacity_kb` if your hardware revision differs. The Ultima3's separate PSRAM is not included in this internal-RAM percentage. Use `show_ram`, `show_leds`, `show_ambilight` and `show_ir` to show or hide these sections. `show_firmware` controls Core firmware details; `show_radio` controls the radio firmware blocks. The optional `core_uptime` entity is shown beside the connection and firmware-channel fields when available. When its device class is `timestamp`, the card calculates and displays the elapsed time since that timestamp.
+All entity IDs in the example are placeholders. Check the actual IDs under **Settings → Devices & services → Entities**. Rows are omitted when their configured entity is missing or unavailable; action buttons (such as restart buttons) can still be shown when Home Assistant reports their state as `unknown`, which is normal for button entities. Core temperature is discovered automatically where a matching entity is exposed; set `entities.core_temperature` to override it. Each radio slot can be configured independently under `radios:`. Up to three radio slots are supported. For non-Z-Wave radios, the configured update entity supplies the installed and available firmware versions through its `installed_version` and `available_version` attributes when present. A separate `version:` entity is retained as a compatibility override/fallback. The card displays the installed version and temperature, and adds an update notice only when a newer version is detected. Temperature and restart entities are configured per radio. Z-Wave intentionally displays only its restart action. RAM usage is displayed as a bar and percentage using the model's nominal internal RAM capacity (SLZB-06: 520 kB; SLZB-MR1: 520 kB; SLZB-Ultima3: 520 kB). Override this with `ram_capacity_kb` if your hardware revision differs. The Ultima3's separate PSRAM is not included in this internal-RAM percentage. Use `show_ram`, `show_leds`, `show_ambilight` and `show_ir` to show or hide these sections. `show_firmware` controls Core firmware details; `show_radio` controls the radio firmware blocks. The optional 12-hour temperature graph can be controlled with `show_temperature_history` (default: enabled) and is shown below RAM usage when valid temperature sensors are available. The optional `core_uptime` entity is shown beside the connection and firmware-channel fields when available. When its device class is `timestamp`, the card calculates and displays the elapsed time since that timestamp.
 
 ## Model-specific defaults
 
@@ -126,7 +126,7 @@ The repository bundles PNG illustrations for the SLZB-06, SLZB-MR1 and SLZB-Ulti
 The card is a standalone JavaScript module and requires no build step.
 
 - Main file: `smlight-multi-card.js`
-- Version: `0.10.0`
+- Version: `0.11.26`
 - License: GNU Affero General Public License v3.0 only (AGPL-3.0-only); see [LICENSE](LICENSE).
 
 This project was developed with reference to the feature set and configuration approach of [BeGiBue/home-assistant-slzb-card](https://github.com/BeGiBue/home-assistant-slzb-card), which targets the SLZB-MRW10U. This repository is a separate implementation intended to support the SLZB-06, SLZB-MR1 and SLZB-Ultima3. The upstream project is also licensed under AGPL-3.0-only.
