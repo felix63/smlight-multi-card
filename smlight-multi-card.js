@@ -3,7 +3,7 @@
  * Supports SLZB-06, SLZB-MR1 and SLZB-Ultima3.
  * Independent community project; see README for attribution and license.
  */
-const VERSION = "0.11.6";
+const VERSION = "0.11.7";
 const MODELS = ["SLZB-06", "SLZB-MR1", "SLZB-Ultima3"];
 const TEXT = {
   en: {
@@ -515,7 +515,7 @@ class SmlightMultiCardEditor extends HTMLElement {
     if (!this.shadowRoot) return;
     let form=this.shadowRoot.querySelector("ha-form");
     if(!form) {
-      this.shadowRoot.innerHTML = '<style>:host{display:block} ha-form{display:block;--form-grid-min-width:150px} ha-form::part(root){gap:6px}</style><ha-form></ha-form>';
+      this.shadowRoot.innerHTML = '<style>:host{display:block} ha-form{display:block;--form-grid-min-width:150px;--ha-form-grid-gap:3px;--ha-form-field-margin:0px} ha-form::part(root){gap:3px}</style><ha-form></ha-form>';
       form=this.shadowRoot.querySelector("ha-form");
       form.addEventListener("value-changed",ev=>{
         ev.stopPropagation();
