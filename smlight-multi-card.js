@@ -3,7 +3,7 @@
  * Supports SLZB-06, SLZB-MR1 and SLZB-Ultima3.
  * Independent community project; see README for attribution and license.
  */
-const VERSION = "0.11.11";
+const VERSION = "0.11.12";
 const MODELS = ["SLZB-06", "SLZB-MR1", "SLZB-Ultima3"];
 const TEXT = {
   en: {
@@ -481,6 +481,9 @@ class SmlightMultiCardEditor extends HTMLElement {
     });
     this._render();
   }
+  _schemaSignature(model,deviceId) {
+    return JSON.stringify([model,deviceId,this._deviceEntityIds(deviceId)]);
+  }
   _schema(model=this._config.model,deviceId=this._selectedDeviceId()) {
     model=this._modelForDevice(deviceId) || (model==="auto" ? this._detectedModel() : model);
     const deviceEntities=this._deviceEntityIds(deviceId);
@@ -562,8 +565,9 @@ class SmlightMultiCardEditor extends HTMLElement {
         const config={...preserved,...base,type:"custom:smlight-multi-card",entities,radios};
         this._config=config;
         if(modelChanged || deviceChanged) {
-          form.schema=this._schema(value.model,value.device_id || this._selectedDeviceId());
-          this._schemaModel=value.model;
+          const schemaDeviceId=value.device_id || this._selectedDeviceId();
+          form.schema=this._schema(value.model,schemaDeviceId);
+          this._schemaKey=this._schemaSignature(value.model,schemaDeviceId);
         }
         this.dispatchEvent(new CustomEvent("config-changed",{detail:{config},bubbles:true,composed:true}));
       });
@@ -600,9 +604,10 @@ class SmlightMultiCardEditor extends HTMLElement {
       ...radioDefaults
     };
     const schemaModel=inferredModel || this._config.model || "auto";
-    if(this._schemaModel !== schemaModel || !form.schema) {
+    const schemaKey=this._schemaSignature(schemaModel,selectedDeviceId);
+    if(this._schemaKey !== schemaKey || !form.schema) {
       form.schema=this._schema(schemaModel,selectedDeviceId);
-      this._schemaModel=schemaModel;
+      this._schemaKey=schemaKey;
     }
     form.computeLabel=(schema)=>{
       const labels={
