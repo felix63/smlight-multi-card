@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.11.13
+- Remove the editor's instance-method dependency for device entity lookup to prevent the recurring `_deviceEntityIds is not a function` error.
+- Compact the Display options expandable section in the visual editor.
+- Restrict radio restart selectors to `button` entities belonging to the selected SMLIGHT device.
+- Omit unavailable or unknown firmware status, version and temperature values together with their icons.
+- Hide the Ultima3 third radio from the card when it is configured as Z-Wave.
+
 ## 0.11.12
 - Refresh radio entity selectors when Home Assistant loads the entity registry or the selected device changes, so radio firmware version, temperature, and restart fields receive the correct device-scoped entity options.
 
