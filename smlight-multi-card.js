@@ -3,7 +3,7 @@
  * Supports SLZB-06, SLZB-MR1 and SLZB-Ultima3.
  * Independent community project; see README for attribution and license.
  */
-const VERSION = "0.11.23";
+const VERSION = "0.11.24";
 const MODELS = ["SLZB-06", "SLZB-MR1", "SLZB-Ultima3"];
 const TEXT = {
   en: {
@@ -159,13 +159,12 @@ class SmlightMultiCard extends HTMLElement {
         version += (version ? " → " : "") + st.attributes.latest_version;
       }
     }
+    // The configured firmware update entity is the source of truth for
+    // both installed_version and available_version (e.g. *_zigbee_firmware_2).
     const availableVersion = !isCore && st?.attributes?.available_version != null ? String(st.attributes.available_version) : "";
-    const versionEntity = this._state(versionId);
-    const externalVersion = !unavailable(versionEntity) ? String(versionEntity.state) : "";
-    // Prefer the dedicated radio firmware-version sensor over the update
-    // entity's installed_version attribute, which may describe another build.
-    const displayedVersion = externalVersion || version;
-    const installedVersion = !isCore ? (externalVersion || (st?.attributes?.installed_version != null ? String(st.attributes.installed_version) : "")) : "";
+    const installedVersion = !isCore && st?.attributes?.installed_version != null
+      ? String(st.attributes.installed_version) : String(version || "");
+    const displayedVersion = installedVersion;
     const newerVersionAvailable = Boolean(availableVersion && installedVersion && compareVersions(availableVersion,installedVersion)>0);
     if(newerVersionAvailable && String(st?.state).toLowerCase()!=="installing") status=t.update;
     const updateButton = st && (String(st.state).toLowerCase() === "on" || newerVersionAvailable)
