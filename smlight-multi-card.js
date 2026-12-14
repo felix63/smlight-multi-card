@@ -3,7 +3,7 @@
  * Supports SLZB-06, SLZB-MR1 and SLZB-Ultima3.
  * Independent community project; see README for attribution and license.
  */
-const VERSION = "0.11.7";
+const VERSION = "0.11.8";
 const MODELS = ["SLZB-06", "SLZB-MR1", "SLZB-Ultima3"];
 const TEXT = {
   en: {
@@ -442,7 +442,7 @@ class SmlightMultiCardEditor extends HTMLElement {
       mode:["connection mode","connection type","mode"],
       channel:["firmware channel","channel"],
       core_uptime:["core uptime","uptime"],
-      core_temperature:["core chip temperature","core temperature","cpu temperature","core temp"],
+      core_temperature:["core chip temp","core chip temperature","core temperature","cpu temperature","core temp"],
       ram:["ram usage","ram use","ram","memory usage","memory"],
       leds:["disable leds","led disable","leds"],
       night:["led night mode","night mode"],
