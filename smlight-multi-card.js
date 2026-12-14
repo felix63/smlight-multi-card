@@ -519,14 +519,31 @@ class SmlightMultiCardEditor extends HTMLElement {
       form=this.shadowRoot.querySelector("ha-form");
       form.addEventListener("value-changed",ev=>{
         ev.stopPropagation();
-        const value=ev.detail.value || {};
+        const value={...(ev.detail.value || {})};
         const entityKeys=["connection","connection_wifi","mode","channel","core_uptime","core_temperature","ram","leds","night","core_update","core_restart","ambilight","ir_receiver","ir_emitter"];
+        const deviceChanged=Boolean(value.device_id && value.device_id!==this._config.device_id);
+        if(deviceChanged) {
+          const inferredModel=this._modelForDevice(value.device_id) || "auto";
+          value.model=inferredModel;
+          const defaults=this._deviceEntityDefaults(value.device_id,inferredModel);
+          Object.assign(value,defaults.entities);
+          defaults.radios.forEach((radio,index)=>{
+            const n=index+1;
+            value["radio"+n+"_mode"]=radio.mode;
+            value["radio"+n+"_update"]=radio.update;
+            value["radio"+n+"_version"]=radio.version;
+            value["radio"+n+"_restart"]=radio.restart;
+            value["radio"+n+"_temperature"]=radio.temperature;
+          });
+        } else if(value.device_id) {
+          const inferredModel=this._modelForDevice(value.device_id);
+          if(inferredModel && (!value.model || value.model==="auto")) value.model=inferredModel;
+        }
         const entities=Object.fromEntries(entityKeys.filter(key=>value[key]).map(key=>[key,value[key]]));
         const modelChanged=Boolean(value.model && value.model!==this._config.model);
-        const deviceChanged=Boolean(value.device_id && value.device_id!==this._config.device_id);
-        const radios=modelChanged || deviceChanged ? [] : Array.from({length:3},(_,i)=>{
+        const radios=Array.from({length:3},(_,i)=>{
           const n=i+1;
-          return {mode:value[`radio${n}_mode`] || "",update:value[`radio${n}_update`] || "",version:value[`radio${n}_version`] || "",restart:value[`radio${n}_restart`] || "",temperature:value[`radio${n}_temperature`] || ""};
+          return {mode:value["radio"+n+"_mode"] || "",update:value["radio"+n+"_update"] || "",version:value["radio"+n+"_version"] || "",restart:value["radio"+n+"_restart"] || "",temperature:value["radio"+n+"_temperature"] || ""};
         }).filter(radio=>radio.mode);
         const base={...value};
         entityKeys.forEach(key=>delete base[key]);
@@ -546,10 +563,24 @@ class SmlightMultiCardEditor extends HTMLElement {
       });
     }
     form.hass=this._hass;
+    const selectedDeviceId=this._config.device_id ?? this._selectedDeviceId() ?? "";
+    const inferredModel=this._modelForDevice(selectedDeviceId);
+    const deviceDefaults=this._deviceEntityDefaults(selectedDeviceId,inferredModel || this._config.model);
+    const configuredEntities=this._config.entities || {};
+    const entityDefaults=Object.fromEntries(Object.keys(deviceDefaults.entities).map(key=>[key,configuredEntities[key] || this._config[key] || deviceDefaults.entities[key] || ""]));
+    const configuredRadios=Array.isArray(this._config.radios) ? this._config.radios : [];
+    const radioDefaults=Object.fromEntries(Array.from({length:3},(_,i)=>{
+      const n=i+1, configured=configuredRadios[i] || {}, fallback=deviceDefaults.radios[i] || {};
+      return [["radio"+n+"_mode",this._config["radio"+n+"_mode"] || configured.mode || fallback.mode || ""],
+        ["radio"+n+"_update",this._config["radio"+n+"_update"] || configured.update || fallback.update || ""],
+        ["radio"+n+"_restart",this._config["radio"+n+"_restart"] || configured.restart || fallback.restart || ""],
+        ["radio"+n+"_temperature",this._config["radio"+n+"_temperature"] || configured.temperature || fallback.temperature || ""],
+        ["radio"+n+"_version",this._config["radio"+n+"_version"] || configured.version || fallback.version || ""]];
+    }).flat());
     form.data={
+      device_id:selectedDeviceId,
       title:this._config.title ?? this._config.name ?? "SMLIGHT",
-      model:this._config.model ?? "auto",
-      device_id:this._config.device_id ?? this._selectedDeviceId() ?? "",
+      model:inferredModel || this._config.model || "auto",
       show_image:this._config.show_image !== false,
       show_firmware:this._config.show_firmware !== false,
       show_radio:this._config.show_radio !== false,
@@ -558,14 +589,14 @@ class SmlightMultiCardEditor extends HTMLElement {
       show_ambilight:this._config.show_ambilight !== false,
       show_ir:this._config.show_ir !== false,
       confirm_actions:this._config.confirm_actions !== false,
-      ...this._config.entities,
-      ...Object.fromEntries(["connection","connection_wifi","mode","channel","core_uptime","core_temperature","ram","leds","night","core_update","core_restart","ambilight","ir_receiver","ir_emitter"].map(key=>[key,this._config[key] || this._config.entities?.[key] || ""])),
-      ram_capacity_kb:this._config.ram_capacity_kb ?? PROFILES[this._config.model]?.ram_capacity_kb ?? "",
-      ...Object.fromEntries(Array.from({length:3},(_,i)=>{const n=i+1;return [[`radio${n}_mode`,this._config[`radio${n}_mode`] || ""],[`radio${n}_update`,this._config[`radio${n}_update`] || ""],[`radio${n}_restart`,this._config[`radio${n}_restart`] || ""],[`radio${n}_temperature`,this._config[`radio${n}_temperature`] || ""],[`radio${n}_version`,this._config[`radio${n}_version`] || ""]]}).flat())
+      ...entityDefaults,
+      ram_capacity_kb:this._config.ram_capacity_kb ?? PROFILES[inferredModel || this._config.model]?.ram_capacity_kb ?? "",
+      ...radioDefaults
     };
-    if(this._schemaModel !== (this._config.model ?? "auto") || !form.schema) {
-      form.schema=this._schema(this._config.model);
-      this._schemaModel=this._config.model ?? "auto";
+    const schemaModel=inferredModel || this._config.model || "auto";
+    if(this._schemaModel !== schemaModel || !form.schema) {
+      form.schema=this._schema(schemaModel);
+      this._schemaModel=schemaModel;
     }
     form.computeLabel=(schema)=>{
       const labels={
