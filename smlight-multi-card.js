@@ -3,7 +3,7 @@
  * Supports SLZB-06, SLZB-MR1 and SLZB-Ultima3.
  * Independent community project; see README for attribution and license.
  */
-const VERSION = "0.11.12";
+const VERSION = "0.11.13";
 const MODELS = ["SLZB-06", "SLZB-MR1", "SLZB-Ultima3"];
 const TEXT = {
   en: {
@@ -41,6 +41,7 @@ const PROFILES = {
 };
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const slug = value => String(value ?? "").toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"");
+const deviceEntityIds = (hass,deviceId) => !deviceId ? [] : Object.entries(hass?.entities || {}).filter(([,entity])=>entity?.platform==="smlight" && entity?.device_id===deviceId).map(([entityId])=>entityId).sort((a,b)=>a.localeCompare(b));
 const langFor = hass => String(hass?.locale?.language || hass?.language || "en").toLowerCase().startsWith("nl") ? "nl" : "en";
 
 class SmlightMultiCard extends HTMLElement {
@@ -130,9 +131,14 @@ class SmlightMultiCard extends HTMLElement {
   }
 
   _firmwareRow(label, updateId, restartId, t, temperatureId=null, isCore=false, versionId=null) {
-    const st = this._state(updateId);
-    const temp = this._state(temperatureId);
-    if (!st && !restartId && !temp && !versionId && !isCore) return "";
+    const unavailable = entity => !entity || ["unknown","unavailable","none"].includes(String(entity.state).toLowerCase());
+    const updateEntity = this._state(updateId);
+    const st = unavailable(updateEntity) ? null : updateEntity;
+    const tempEntity = this._state(temperatureId);
+    const temp = unavailable(tempEntity) ? null : tempEntity;
+    const restartEntity = this._state(restartId);
+    const restartAvailable = !unavailable(restartEntity);
+    if (!st && !restartAvailable && !temp && !versionId && !isCore) return "";
     let status = t.notConfigured;
     let version = "";
     if (st) {
@@ -145,16 +151,14 @@ class SmlightMultiCard extends HTMLElement {
     }
     const updateButton = st && String(st.state).toLowerCase() === "on"
       ? `<button data-action="update" data-entity="${esc(updateId)}">${esc(t.update)}</button>` : "";
-    const restartButton = restartId && this._state(restartId)
+    const restartButton = restartId && restartAvailable
       ? `<button class="secondary" data-action="restart" data-entity="${esc(restartId)}" data-label="${esc(label)}">${esc(t.restart)}</button>` : "";
-    const validTemp = temp && !["unknown","unavailable","none"].includes(String(temp.state).toLowerCase());
-    const tempHtml = validTemp
-      ? `<span class="detail"><ha-icon icon="mdi:thermometer"></ha-icon>${esc(temp.state)} ${esc(temp.attributes?.unit_of_measurement || "°C")}</span>`
-      : (!isCore ? `<span class="detail"><ha-icon icon="mdi:thermometer"></ha-icon>${esc(t.unavailable)}</span>` : "");
+    const tempHtml = temp
+      ? `<span class="detail"><ha-icon icon="mdi:thermometer"></ha-icon>${esc(temp.state)} ${esc(temp.attributes?.unit_of_measurement || "°C")}</span>` : "";
     const versionEntity = this._state(versionId);
-    const externalVersion = versionEntity && !["unknown","unavailable","none"].includes(String(versionEntity.state).toLowerCase()) ? versionEntity.state : "";
-    const versionHtml = version || externalVersion || !isCore ? `<span class="detail"><ha-icon icon="mdi:tag-outline"></ha-icon>${esc(version || externalVersion || t.unavailable)}</span>` : "";
-    const statusHtml = st || !isCore ? `<span class="detail"><ha-icon icon="mdi:progress-check"></ha-icon>${esc(st ? status : t.unavailable)}</span>` : "";
+    const externalVersion = !unavailable(versionEntity) ? versionEntity.state : "";
+    const versionHtml = version || externalVersion ? `<span class="detail"><ha-icon icon="mdi:tag-outline"></ha-icon>${esc(version || externalVersion)}</span>` : "";
+    const statusHtml = st ? `<span class="detail"><ha-icon icon="mdi:progress-check"></ha-icon>${esc(status)}</span>` : "";
     const icon = isCore ? "chip" : label === "Z-Wave" ? "z-wave" : label.startsWith("Thread") ? "matter" : "zigbee";
     return `<section class="firmware-card ${isCore?"core-card":"radio-card"}"><div class="section-title"><ha-icon class="radio-symbol" icon="mdi:${icon}"></ha-icon><strong>${esc(label)}</strong></div><div class="details">${statusHtml}${versionHtml}${tempHtml}</div><div class="actions">${updateButton}${restartButton}</div></section>`;
   }
@@ -287,7 +291,7 @@ class SmlightMultiCard extends HTMLElement {
       const temperatureHint=index===0 ? "zigbee chip temperature" : index===1 ? "zigbee chip temperature 2" : "zigbee chip temperature 3";
       const restartHint=index===0 ? "zigbee restart" : index===1 ? "zigbee restart 2" : "zigbee restart 3";
       return {mode:custom.mode || defaults.mode,update:custom.update || defaults.update || this._findEntity([], [updateHint]),version:custom.version || defaults.version,restart:custom.restart || defaults.restart || this._findEntity([], [restartHint]),temperature:custom.temperature || defaults.temperature || this._findEntity([], [temperatureHint]),sensor:custom.sensor || defaults.sensor};
-    }).filter(radio => radio.mode && RADIO_MODES.includes(radio.mode));
+    }).filter((radio,index) => radio.mode && RADIO_MODES.includes(radio.mode) && !(index===2 && detectedModel==="SLZB-Ultima3" && radio.mode==="Z-Wave"));
     const model = MODELS.includes(detectedModel) ? detectedModel : (this._config.model === "auto" ? "SMLIGHT coordinator" : this._config.model);
     const areaName=this._deviceAreaName([e.core_update,e.connection,e.mode,e.channel,e.ram,e.leds,e.ambilight,e.ir_receiver,...radioConfigs.map(r=>r.update)]);
     const rows = [this._connectionRow(mode,e.connection,e.connection_wifi,t),this._entityRow(t.channel,channel),this._uptimeRow(coreUptime,t)].filter(Boolean).join("");
@@ -394,14 +398,6 @@ class SmlightMultiCardEditor extends HTMLElement {
     // are populated in the visual editor.
     this._render();
   }
-  _deviceEntityIds(deviceId) {
-    if(!deviceId) return [];
-    return Object.entries(this._hass?.entities || {})
-      .filter(([,entity])=>entity?.platform==="smlight" && entity?.device_id===deviceId)
-      .map(([entityId])=>entityId)
-      .sort((a,b)=>a.localeCompare(b));
-  }
-
   _smlightDevices() {
     const entities=this._hass?.entities || {};
     const devices=this._hass?.devices || {};
@@ -482,12 +478,13 @@ class SmlightMultiCardEditor extends HTMLElement {
     this._render();
   }
   _schemaSignature(model,deviceId) {
-    return JSON.stringify([model,deviceId,this._deviceEntityIds(deviceId)]);
+    return JSON.stringify([model,deviceId,deviceEntityIds(this._hass,deviceId)]);
   }
   _schema(model=this._config.model,deviceId=this._selectedDeviceId()) {
     model=this._modelForDevice(deviceId) || (model==="auto" ? this._detectedModel() : model);
-    const deviceEntities=this._deviceEntityIds(deviceId);
+    const deviceEntities=deviceEntityIds(this._hass,deviceId);
     const entitySelector={entity:{include_entities:deviceEntities}};
+    const restartSelector={entity:{domain:"button",include_entities:deviceEntities.filter(entityId=>entityId.startsWith("button."))}};
     const fields=[
       {name:"device_id",label:"SMLIGHT device",selector:{device:{filter:{integration:"smlight"}}}},
       {name:"title",label:"Card title",selector:{text:{}}},
@@ -512,7 +509,7 @@ class SmlightMultiCardEditor extends HTMLElement {
       fields.push({type:"expandable",name:`radio${i}`,title:`Radio ${i}`,icon:"mdi:radio-tower",flatten:true,schema:[
         {name:`radio${i}_mode`,label:"Radio mode",selector:{select:{mode:"dropdown",options:RADIO_MODES.map(value=>({label:value,value}))}}},
         ...["update","version","temperature"].map(field=>({name:`radio${i}_${field}`,label:({update:"Firmware update entity",version:"Firmware version entity",temperature:"Temperature sensor"})[field],selector:entitySelector})),
-        {name:`radio${i}_restart`,label:"Restart button",selector:entitySelector}
+        {name:`radio${i}_restart`,label:"Restart button",selector:restartSelector}
       ]});
     }
     return fields;
@@ -521,7 +518,7 @@ class SmlightMultiCardEditor extends HTMLElement {
     if (!this.shadowRoot) return;
     let form=this.shadowRoot.querySelector("ha-form");
     if(!form) {
-      this.shadowRoot.innerHTML = '<style>:host{display:block} ha-form{display:block;--form-grid-min-width:150px;--ha-form-grid-gap:3px;--ha-form-field-margin:0px} ha-form::part(root){gap:3px}</style><ha-form></ha-form>';
+      this.shadowRoot.innerHTML = '<style>:host{display:block} ha-form{display:block;--form-grid-min-width:150px;--ha-form-grid-gap:2px;--ha-form-field-margin:0px} ha-form::part(root){gap:2px} ha-form-expandable-section{--ha-form-grid-gap:0px;--ha-form-field-margin:0px;margin-block:0}</style><ha-form></ha-form>';
       form=this.shadowRoot.querySelector("ha-form");
       form.addEventListener("value-changed",ev=>{
         ev.stopPropagation();
