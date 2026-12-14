@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.11.22
+- Fix a render-time ReferenceError in firmware rows by calculating firmware update availability before rendering the update button. Prevents the card section from disappearing.
+
+# Changelog
+
 ## 0.11.21
 - Recognize Dutch Ultima3 entity names for LED night mode, connection mode, firmware channel, core temperature, and infrared receiver/transmitter.
 - Detect device-linked entities across platforms and restrict the Core restart selector to button entities.
