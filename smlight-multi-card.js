@@ -466,6 +466,22 @@ class SmlightMultiCardEditor extends HTMLElement {
     }
     return "";
   }
+  _radioRestartEntity(deviceId,number) {
+    if(!deviceId) return "";
+    const entities=this._hass?.entities || {};
+    const states=this._hass?.states || {};
+    const candidates=Object.entries(entities)
+      .filter(([id,entity])=>id.startsWith("button.") && entity?.platform==="smlight" && entity?.device_id===deviceId)
+      .map(([id])=>({id,hay:(id+" "+(states[id]?.attributes?.friendly_name || "")).toLowerCase().replace(/[_-]+/g," ")}));
+    const actionTerms=["restart","opstarten","herstart"];
+    return candidates.find(item=>{
+      const hasZigbee=item.hay.includes("zigbee");
+      const hasAction=actionTerms.some(term=>item.hay.includes(term));
+      const hasRadioNumber=new RegExp("(?:zigbee\\s*)?(?:radio\\s*)?"+number+"(?:\\s|$)").test(item.hay);
+      const isOtherRadio=/(?:radio\\s*)?2(?:\\s|$)/.test(item.hay);
+      return hasZigbee && hasAction && (number===1 ? !isOtherRadio : hasRadioNumber);
+    })?.id || "";
+  }
   _deviceEntityDefaults(deviceId,model=this._modelForDevice(deviceId)) {
     const hints={
       connection:["ethernet connection","ethernet"],
@@ -488,14 +504,13 @@ class SmlightMultiCardEditor extends HTMLElement {
     const radios=Array.from({length:3},(_,index)=>{
       const number=index+1;
       const updateTerms=number===1?["zigbee firmware update","zigbee firmware"]:["zigbee firmware "+number];
-      const restartTerms=number===1?["zigbee restart"]:["zigbee restart "+number];
       const temperatureTerms=number===1
         ? ["zigbee chip temperatuur","zigbee chip temperature","zigbee temperatuur","zigbee temperature"]
         : ["zigbee chip temperatuur "+number,"zigbee chip temperature "+number,"zigbee temperatuur "+number,"zigbee temperature "+number];
       const sharedZigbeeTemperature=this._deviceEntity(deviceId,["zigbee chip temperatuur","zigbee chip temperature","zigbee temperatuur","zigbee temperature"]);
       const defaults=profile.radios?.[index] || {};
       const temperature=this._deviceEntity(deviceId,temperatureTerms) || (number===2 ? sharedZigbeeTemperature : "");
-      return {mode:defaults.mode || "",update:this._deviceEntity(deviceId,updateTerms),version:"",restart:this._deviceEntity(deviceId,restartTerms),temperature};
+      return {mode:defaults.mode || "",update:this._deviceEntity(deviceId,updateTerms),version:"",restart:this._radioRestartEntity(deviceId,number),temperature};
     });
     return {entities:result,radios};
   }
