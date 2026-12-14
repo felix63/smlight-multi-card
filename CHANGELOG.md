@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.11.8
+- Improved automatic detection of the core-chip temperature entity, including entity IDs ending in `_core_chip_temp`.
+
 ## 0.11.7
 - Reduced spacing between rows in the visual editor form, including display options.
 
