@@ -3,7 +3,7 @@
  * Supports SLZB-06, SLZB-MR1 and SLZB-Ultima3.
  * Independent community project; see README for attribution and license.
  */
-const VERSION = "0.11.9";
+const VERSION = "0.11.10";
 const MODELS = ["SLZB-06", "SLZB-MR1", "SLZB-Ultima3"];
 const TEXT = {
   en: {
@@ -273,7 +273,7 @@ class SmlightMultiCard extends HTMLElement {
     const mode = find("mode",["connection mode","mode"]);
     const channel = find("channel",["firmware channel","channel"]);
     const coreTemperature = find("core_temperature",["core temperature","temperature core","cpu temperature","core temp"]);
-    const coreUptime = find("core_uptime",["core uptime","uptime"]);
+    const coreUptime = find("core_uptime",["core uptime","core bedrijfstijd","bedrijfstijd","uptime"]);
     e.connection=find("connection",["ethernet","connection"]);
     e.connection_wifi=find("connection_wifi",["wifi","internet"]);
     e.ram=find("ram",["ram usage","ram gebruik","memory"]);
@@ -441,7 +441,7 @@ class SmlightMultiCardEditor extends HTMLElement {
       connection_wifi:["wifi connection","wifi","internet"],
       mode:["connection mode","connection type","mode"],
       channel:["firmware channel","channel"],
-      core_uptime:["core uptime","uptime"],
+      core_uptime:["core uptime","core bedrijfstijd","bedrijfstijd","uptime"],
       core_temperature:["core chip temp","core chip temperature","core temperature","cpu temperature","core temp"],
       ram:["ram usage","ram use","ram","memory usage","memory"],
       leds:["disable leds","led disable","leds"],
