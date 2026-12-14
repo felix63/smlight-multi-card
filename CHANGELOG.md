@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.18
+- Show each radio update entity’s `installed_version` as the installed firmware version.
+- When `available_version` differs from `installed_version`, show `new version: <version>` after the radio temperature.
+
 ## 0.11.17
 - Remove the per-radio firmware-version entity fields from the visual editor while retaining existing configured version entities in the card configuration.
 
