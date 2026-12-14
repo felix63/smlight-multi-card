@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.11.4
+- Put the SMLIGHT device selector first in the visual editor.
+- Infer the selected card model from the selected device registry entry.
+- Preselect entity fields and radio entities from the selected device, keeping discovery scoped to that device.
+
 ## 0.11.3
 - Fixed visual-editor radio groups so their fields are flattened and saved correctly.
 - Clear radio overrides when the selected model or SMLIGHT device changes.
