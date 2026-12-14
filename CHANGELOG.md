@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.11.9
+- Show firmware-version, temperature and restart controls for each configured radio.
+- Restrict all visual-editor entity selectors to entities belonging to the selected SMLIGHT device.
+- Keep configured Z-Wave radio details visible in the card.
+
+
 ## 0.11.8
 - Improved automatic detection of the core-chip temperature entity, including entity IDs ending in `_core_chip_temp`.
 
