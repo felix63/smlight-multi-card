@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.11.7
+- Reduced spacing between rows in the visual editor form, including display options.
+
 ## 0.11.6
 - Removed the device-model selector from the visual editor; the model is inferred automatically from the selected SMLIGHT device.
 
