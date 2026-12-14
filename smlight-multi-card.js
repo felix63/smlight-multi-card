@@ -396,6 +396,10 @@ class SmlightMultiCardEditor extends HTMLElement {
     this._hass = hass;
     const form = this.shadowRoot?.querySelector("ha-form");
     if (form) form.hass = hass;
+    // Home Assistant may call setConfig before hass is available. Re-render
+    // once hass arrives so device discovery and default entity selections
+    // are populated in the visual editor.
+    this._render();
   }
   _smlightDevices() {
     const entities=this._hass?.entities || {};
