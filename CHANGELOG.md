@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.11.14
+- Add an optional 12-hour temperature history graph below RAM usage.
+- Plot the core temperature and the configured radio temperature sensors using Home Assistant history data.
+- Add a Display Options toggle to show or hide the graph.
+
 ## 0.11.13
 - Remove the editor's instance-method dependency for device entity lookup to prevent the recurring `_deviceEntityIds is not a function` error.
 - Compact the Display options expandable section in the visual editor.
