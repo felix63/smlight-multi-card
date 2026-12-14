@@ -3,7 +3,7 @@
  * Supports SLZB-06, SLZB-MR1 and SLZB-Ultima3.
  * Independent community project; see README for attribution and license.
  */
-const VERSION = "0.11.24";
+const VERSION = "0.11.25";
 const MODELS = ["SLZB-06", "SLZB-MR1", "SLZB-Ultima3"];
 const TEXT = {
   en: {
@@ -161,8 +161,9 @@ class SmlightMultiCard extends HTMLElement {
     }
     // The configured firmware update entity is the source of truth for
     // both installed_version and available_version (e.g. *_zigbee_firmware_2).
-    const availableVersion = !isCore && st?.attributes?.available_version != null ? String(st.attributes.available_version) : "";
-    const installedVersion = !isCore && st?.attributes?.installed_version != null
+    const availableVersion = st?.attributes?.[isCore ? "latest_version" : "available_version"] != null
+      ? String(st.attributes[isCore ? "latest_version" : "available_version"]) : "";
+    const installedVersion = st?.attributes?.installed_version != null
       ? String(st.attributes.installed_version) : String(version || "");
     const displayedVersion = installedVersion;
     const newerVersionAvailable = Boolean(availableVersion && installedVersion && compareVersions(availableVersion,installedVersion)>0);
@@ -176,7 +177,7 @@ class SmlightMultiCard extends HTMLElement {
     const versionHtml = displayedVersion ? `<span class="detail"><ha-icon icon="mdi:tag-outline"></ha-icon>${esc(displayedVersion)}</span>` : "";
     const newVersionHtml = newerVersionAvailable
       ? `<span class="detail new-version">${esc(t.update)}: ${esc(availableVersion)}</span>` : "";
-    const statusHtml = isCore && st ? `<span class="detail"><ha-icon icon="mdi:progress-check"></ha-icon>${esc(status)}</span>` : "";
+    const statusHtml = "";
     const icon = isCore ? "chip" : label === "Z-Wave" ? "z-wave" : label.startsWith("Thread") ? "matter" : "zigbee";
     return `<section class="firmware-card ${isCore?"core-card":"radio-card"}"><div class="section-title"><ha-icon class="radio-symbol" icon="mdi:${icon}"></ha-icon><strong>${esc(label)}</strong></div><div class="details">${statusHtml}${versionHtml}${tempHtml}${newVersionHtml}</div><div class="actions">${updateButton}${restartButton}</div></section>`;
   }
@@ -393,7 +394,10 @@ ${rows ? `<div class="rows">${rows}</div>` : ""}
             type:"history-graph",
             hours_to_show:12,
             refresh_interval:60,
-            entities:temperatureEntities
+            entities:temperatureEntities.map((entity,index)=>({
+              entity,
+              name:index===0 ? "core" : `radio ${index}`
+            }))
           });
           chart.classList.add("temperature-history-card");
           chart.hass=this._hass;
@@ -490,7 +494,7 @@ class SmlightMultiCardEditor extends HTMLElement {
     const entities=this._hass?.entities || {};
     const states=this._hass?.states || {};
     const candidates=Object.entries(entities)
-      .filter(([id,entity])=>id.startsWith("button.") && entity?.platform==="smlight" && entity?.device_id===deviceId)
+      .filter(([id,entity])=>id.startsWith("button.") && entity?.device_id===deviceId)
       .map(([id])=>({id,hay:(id+" "+(states[id]?.attributes?.friendly_name || "")).toLowerCase().replace(/[_-]+/g," ")}));
     const actionTerms=["restart","opstarten","herstart"];
     return candidates.find(item=>{
