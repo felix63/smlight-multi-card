@@ -324,7 +324,8 @@ class SmlightMultiCard extends HTMLElement {
     const radioFirmware = this._config.show_radio === false ? "" : radioConfigs.map((radio,index) => this._radioSection(radio,index,t)).join("");
     const firmware = [coreFirmware,radioFirmware].filter(Boolean).join("");
     const memory = this._config.show_ram === false ? "" : this._ramSection(e.ram,this._config.ram_capacity_kb ?? e.ram_capacity_kb,t);
-    const temperatureEntities=[coreTemperature,...radioConfigs.map(radio=>radio.temperature)].filter((entityId,index,array)=>entityId && array.indexOf(entityId)===index && this._state(entityId) && !["unknown","unavailable","none"].includes(String(this._state(entityId).state).toLowerCase()));
+    const temperatureGraphEntities=[{entity:coreTemperature,name:"core"},...radioConfigs.slice(0,2).map((radio,index)=>({entity:radio.temperature,name:`radio ${index+1}`}))].filter((item,index,array)=>item.entity && array.findIndex(other=>other.entity===item.entity)===index && this._state(item.entity) && !["unknown","unavailable","none"].includes(String(this._state(item.entity).state).toLowerCase()));
+    const temperatureEntities=temperatureGraphEntities.map(item=>item.entity);
     const showTemperatureHistory=this._config.show_temperature_history !== false && this._config.show_ram !== false && temperatureEntities.length>0;
     const temperatureHistory=showTemperatureHistory ? `<section class="temperature-history"><h3><ha-icon icon="mdi:thermometer"></ha-icon>${esc(t.temperature)} · 12 ${langFor(this._hass)==="nl"?"uur":"hours"}</h3><div class="temperature-history-chart"></div></section>` : "";
     const ambilightId = e.ambilight;
@@ -394,10 +395,7 @@ ${rows ? `<div class="rows">${rows}</div>` : ""}
             type:"history-graph",
             hours_to_show:12,
             refresh_interval:60,
-            entities:temperatureEntities.map((entity,index)=>({
-              entity,
-              name:index===0 ? "core" : `radio ${index}`
-            }))
+            entities:temperatureGraphEntities
           });
           chart.classList.add("temperature-history-card");
           chart.hass=this._hass;
