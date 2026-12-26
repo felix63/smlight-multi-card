@@ -4,7 +4,7 @@ A configurable Lovelace card for SMLIGHT coordinators in Home Assistant.
 
 **Supported device families:** SLZB-06, SLZB-MR1 and SLZB-Ultima3  
 **Languages:** English and Dutch (automatically selected from Home Assistant)  
-**Current version:** 0.13
+**Current version:** 0.13.1
 
 | SLZB-06 | SLZB-MR1 | SLZB-Ultima3 |
 |---|---|---|
@@ -143,7 +143,7 @@ The repository bundles PNG illustrations for the SLZB-06, SLZB-MR1 and SLZB-Ulti
 The card is a standalone JavaScript module and requires no build step.
 
 - Main file: `dist/smlight-multi-card.js`
-- Version: `0.13.0`
+- Version: `0.13.1`
 - License: GNU Affero General Public License v3.0 only (AGPL-3.0-only); see [LICENSE](LICENSE).
 
 This project was developed with reference to the feature set and configuration approach of [BeGiBue/home-assistant-slzb-card](https://github.com/BeGiBue/home-assistant-slzb-card), which targets the SLZB-MRW10U. This repository is a separate implementation intended to support the SLZB-06, SLZB-MR1 and SLZB-Ultima3. The upstream project is also licensed under AGPL-3.0-only.
