@@ -142,8 +142,8 @@ The repository bundles PNG illustrations for the SLZB-06, SLZB-MR1 and SLZB-Ulti
 
 The card is a standalone JavaScript module and requires no build step.
 
-- Main file: `smlight-multi-card.js`
-- Version: `0.11.26`
+- Main file: `dist/smlight-multi-card.js`
+- Version: `0.13.0`
 - License: GNU Affero General Public License v3.0 only (AGPL-3.0-only); see [LICENSE](LICENSE).
 
 This project was developed with reference to the feature set and configuration approach of [BeGiBue/home-assistant-slzb-card](https://github.com/BeGiBue/home-assistant-slzb-card), which targets the SLZB-MRW10U. This repository is a separate implementation intended to support the SLZB-06, SLZB-MR1 and SLZB-Ultima3. The upstream project is also licensed under AGPL-3.0-only.
