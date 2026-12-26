@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.11.26
+## 0.13.0
 - Keep configured restart buttons visible when their Home Assistant state is `unknown`; button entities are actions and do not require an on/off state.
 
 ## 0.11.25
