@@ -1,5 +1,5 @@
 {
   "name": "SMLIGHT Multi-Device Card",
   "render_readme": true,
-  "filename": "smlight-multi-card.js"
+  "filename": "dist/smlight-multi-card.js"
 }
