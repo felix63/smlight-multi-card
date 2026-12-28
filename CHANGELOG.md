@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.13.2
+- Keep current Core and Radio 1/2 temperatures visible while the 12-hour temperature graph is collapsed; make the graph expandable.
+
 ## 0.13.1
 - Update release metadata and HACS package configuration.
 
