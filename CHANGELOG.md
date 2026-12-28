@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.13.3
+- Match the temperature reading icons to the graph series colors, center the readings, move the graph toggle into the heading, and hide the graph legend.
+
 ## 0.13.2
 - Keep current Core and Radio 1/2 temperatures visible while the 12-hour temperature graph is collapsed; make the graph expandable.
 
