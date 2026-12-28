@@ -23,7 +23,7 @@ This is an independent community project and is not affiliated with SMLIGHT or H
 - Firmware details show the installed version and chip temperature, with an update notice only when a newer version is available; each radio has its own restart action, including Z-Wave
 - LED on/off and LED night-mode controls
 - Graphical RAM-usage meter with model-specific internal-memory capacity, percentage and used/total display
-- Optional 12-hour temperature history graph for Core and up to two configured radio temperature sensors, with concise `core`, `radio 1` and `radio 2` legend labels
+- Current Core and up to two configured radio temperatures stay visible above an expandable 12-hour history graph, with concise `core`, `radio 1` and `radio 2` labels
 - Optional Ultima3 Ambilight controls (power and effect selection), configurable only for the Ultima3 profile
 - Compact visual editor with labeled display and radio options; option groups remain open while toggling settings; model-specific radio slots (1 for SLZB-06, 2 for MR1, 3 for Ultima3); Z-Wave hides non-applicable firmware fields
 - Home Assistant visual editor for model, display options and entity overrides
