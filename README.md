@@ -47,6 +47,7 @@ The card does not communicate with the coordinator directly. It displays and con
 In HACS, open **Dashboard**, search for **SMLIGHT Multi-Device Card**, and install it.
 
 If the card is not yet listed in the HACS default store, add `felix63/smlight-multi-card` from the three-dot menu under **Custom repositories**, selecting category **Dashboard**. HACS installs the card JavaScript and its bundled device images from `dist/`.
+
 ## Lovelace configuration
 
 The model profile supplies the entity IDs listed below automatically. Use the `entities:` section only to override a default or to use different entity IDs.
