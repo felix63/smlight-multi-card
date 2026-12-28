@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.13.4
+- Set the Core, Radio 1, and Radio 2 temperature series and thermometer icons to blue, gold, and dark orange.
+
 ## 0.13.3
 - Match the temperature reading icons to the graph series colors, center the readings, move the graph toggle into the heading, and hide the graph legend.
 
