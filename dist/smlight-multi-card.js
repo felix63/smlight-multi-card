@@ -3,7 +3,7 @@
  * Supports SLZB-06, SLZB-MR1 and SLZB-Ultima3.
  * Independent community project; see README for attribution and license.
  */
-const VERSION = "0.13.3";
+const VERSION = "0.13.4";
 const MODELS = ["SLZB-06", "SLZB-MR1", "SLZB-Ultima3"];
 const TEXT = {
   en: {
@@ -326,16 +326,14 @@ class SmlightMultiCard extends HTMLElement {
     const radioFirmware = this._config.show_radio === false ? "" : radioConfigs.map((radio,index) => this._radioSection(radio,index,t)).join("");
     const firmware = [coreFirmware,radioFirmware].filter(Boolean).join("");
     const memory = this._config.show_ram === false ? "" : this._ramSection(e.ram,this._config.ram_capacity_kb ?? e.ram_capacity_kb,t);
-    const temperatureSensors=[{entity:coreTemperature,name:"core"},...radioConfigs.slice(0,2).map((radio,index)=>({entity:radio.temperature,name:`radio ${index+1}`}))].filter((item,index,array)=>item.entity && array.findIndex(other=>other.entity===item.entity)===index);
+    const temperatureSensors=[{entity:coreTemperature,name:"core",color:"blue"},...radioConfigs.slice(0,2).map((radio,index)=>({entity:radio.temperature,name:`radio ${index+1}`,color:index===0?"gold":"darkorange"}))].filter((item,index,array)=>item.entity && array.findIndex(other=>other.entity===item.entity)===index);
     const temperatureGraphEntities=temperatureSensors.filter(item=>this._state(item.entity) && !["unknown","unavailable","none"].includes(String(this._state(item.entity).state).toLowerCase()));
     const temperatureEntities=temperatureGraphEntities.map(item=>item.entity);
     const showTemperatureHistory=this._config.show_temperature_history !== false && this._config.show_ram !== false && temperatureSensors.length>0;
     const temperatureSummary=temperatureSensors.map(item=>{
       const state=this._state(item.entity);
       const value=state && !["unknown","unavailable","none"].includes(String(state.state).toLowerCase()) ? `${state.state} °C` : t.unavailable;
-      const graphIndex=temperatureGraphEntities.findIndex(graphItem=>graphItem.entity===item.entity);
-      const color=graphIndex>=0 ? `var(--graph-color-${graphIndex+1})` : "var(--secondary-text-color)";
-      return `<div class="temperature-reading" style="--temperature-color:${color}"><span>${esc(item.name)}</span><ha-icon icon="mdi:thermometer"></ha-icon><strong>${esc(value)}</strong></div>`;
+      return `<div class="temperature-reading" style="--temperature-color:${item.color}"><span>${esc(item.name)}</span><ha-icon icon="mdi:thermometer"></ha-icon><strong>${esc(value)}</strong></div>`;
     }).join("");
     const graphExpanded=this._temperatureHistoryExpanded===true;
     const graphToggleLabel=langFor(this._hass)==="nl" ? (graphExpanded?"Verberg grafiek":"Toon grafiek") : (graphExpanded?"Hide graph":"Show graph");
