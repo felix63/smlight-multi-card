@@ -37,16 +37,16 @@ The card does not communicate with the coordinator directly. It displays and con
 
 ### Manual
 
-1. Copy `smlight-multi-card.js` to `/config/www/smlight-multi-card.js`.
-2. Copy the complete repository `images/` folder to `/config/www/images/` (keep the folder name `images`).
-3. In Home Assistant, open **Settings → Dashboards → Resources**.
-4. Add `/local/smlight-multi-card.js` as a JavaScript module.
-5. Add a **Manual** card to a dashboard and use the visual editor or the YAML below.
+1. Copy `dist/smlight-multi-card.js` to `/config/www/smlight-multi-card.js`.
+2. In Home Assistant, open **Settings → Dashboards → Resources**.
+3. Add `/local/smlight-multi-card.js` as a JavaScript module.
+4. Add a **Manual** card to a dashboard and use the visual editor or the YAML below.
 
 ### HACS
 
-This repository is installable through HACS as a custom repository. In HACS, open the three-dot menu, choose **Custom repositories**, add `felix63/smlight-multi-card`, and select category **Dashboard**. HACS installs the card JavaScript and its bundled local device images from `dist/`.
+In HACS, open **Dashboard**, search for **SMLIGHT Multi-Device Card**, and install it.
 
+If the card is not yet listed in the HACS default store, add `felix63/smlight-multi-card` from the three-dot menu under **Custom repositories**, selecting category **Dashboard**. HACS installs the card JavaScript and its bundled device images from `dist/`.
 ## Lovelace configuration
 
 The model profile supplies the entity IDs listed below automatically. Use the `entities:` section only to override a default or to use different entity IDs.
